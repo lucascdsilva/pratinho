@@ -119,6 +119,7 @@ function showLoginError(message) {
 async function enterApp(options) {
   if (await startApp(options)) {
     lockApp(false);
+    idleLockStart();
     return "";
   }
   return "Os dados salvos não foram abertos. Recarregue a página para tentar de novo.";
@@ -138,8 +139,14 @@ $("loginBody").addEventListener("click", (e) => {
   if (go) showLogin(go.dataset.go);
 });
 
-/** Bloquear: recarregar a página apaga a chave e os dados da memória. */
-window.logoutPratinho = function () {
+/**
+ * Bloquear: recarregar a página apaga a chave e os dados da memória.
+ * Antes, espera terminar de gravar o que estiver na fila (data/database.js).
+ */
+window.logoutPratinho = async function () {
+  try {
+    await saveQueue;
+  } catch {}
   location.reload();
 };
 

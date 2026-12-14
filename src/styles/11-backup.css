@@ -199,3 +199,13 @@
     transition: none;
   }
 }
+.bk-warning {
+  color: #a15c00;
+}
+.theme-dark .bk-warning {
+  color: #ffb340;
+}
+.bk-row select {
+  flex: none;
+  max-width: 45%;
+}

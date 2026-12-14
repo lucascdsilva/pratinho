@@ -18,6 +18,7 @@ const bk = {
   history: [],
   ready: false,
   legacyFiles: 0, // backups .sqlite sem criptografia na pasta externa (versões anteriores)
+  persisted: undefined, // armazenamento persistente: true, false, null (sem suporte), undefined (verificando)
 };
 const BK_INTERVAL = 300000;
 async function bkStore(key, value) {
@@ -41,9 +42,39 @@ function bkUI() {
   if (tab === "Backup" && $("backupView")) $("backupView").innerHTML = bkMarkup();
 }
 function bkMarkup() {
-  return `<div class="bk-heading"><h2>Backup e segurança</h2><p>Proteja suas receitas, cardápios e compras.</p></div><section class="bk-card"><div class="bk-row"><div class="bk-icon">⟳</div><div class="bk-grow"><strong>Backup automático</strong><small>${bk.enabled ? "Ativado · a cada 5 minutos" : "Desativado"}</small></div><button class="bk-switch" role="switch" aria-label="Backup automático" aria-checked="${bk.enabled}" onclick="bkToggle()"><span></span></button></div><div class="bk-row"><span>Última cópia local</span><span>${esc(bkDate(bk.last))}</span></div><div class="bk-row"><span>Última gravação na pasta</span><span>${esc(bkDate(bk.lastExternal))}</span></div><div class="bk-row"><span>Próxima tentativa</span><span>${bk.enabled ? esc(bkDate(bk.next)) : "Pausado"}</span></div><div class="bk-row"><span>Histórico local</span><span>${bk.history.length} / 30</span></div><button class="bk-main" onclick="bkRun(true)" ${bk.busy || !bk.ready ? "disabled" : ""}>${bk.busy ? "Salvando…" : "Fazer backup agora"}</button><p class="bk-note" role="status">${esc(bk.error || "As cópias automáticas ocorrem enquanto o sistema está aberto.")}</p></section><h3 class="bk-label">PASTA DE DESTINO</h3><section class="bk-card"><div class="bk-row"><div class="bk-icon">▱</div><div class="bk-grow"><strong>${esc(bk.folder?.name || "Nenhuma pasta selecionada")}</strong><small>${bk.folder ? "Pasta externa vinculada" : "Selecione uma pasta local ou sincronizada na nuvem"}</small></div></div><button class="bk-link" onclick="bkChoose()">${bk.folder ? "Alterar pasta" : "Selecionar pasta"}</button>${bk.folder ? '<button class="bk-link" onclick="bkAuthorize()">Autorizar acesso novamente</button><button class="bk-link bk-danger" onclick="bkUnlink()">Desvincular pasta</button>' : ""}${bk.folder && bk.legacyFiles ? `<p class="bk-note bk-warning" role="alert">Esta pasta tem ${bk.legacyFiles} backup(s) .sqlite de versões anteriores, <strong>sem criptografia</strong>.</p><button class="bk-link bk-danger" onclick="bkPurgeLegacy()">Apagar backups antigos sem criptografia</button>` : ""}<p class="bk-note">${typeof window.showDirectoryPicker === "function" ? "Se escolher uma pasta sincronizada, o aplicativo de nuvem fará o envio." : "Este navegador não disponibiliza seleção de pasta. Use o histórico local e exportação manual."} Não há sincronização de registros entre aparelhos.</p></section><h3 class="bk-label">SEGURANÇA</h3><section class="bk-card"><div class="bk-row"><div class="bk-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div><div class="bk-grow"><strong>Dados criptografados</strong><small>Receitas, cardápio e backups só abrem com a sua senha ou o código de recuperação</small></div></div><button class="bk-link" onclick="securityChangePassword()">Alterar senha <span>›</span></button><button class="bk-link" onclick="securityNewRecoveryCode()">Gerar novo código de recuperação <span>›</span></button></section><h3 class="bk-label">GERENCIAMENTO</h3><section class="bk-card"><button class="bk-link" onclick="bkHistory()">Histórico de backups <span>›</span></button><button class="bk-link" onclick="downloadDB()">Exportar backup criptografado <span>›</span></button><button class="bk-link" onclick="document.getElementById('restore').click()">Restaurar arquivo de backup <span>›</span></button><button class="bk-link bk-danger" onclick="resetDB()">Restaurar dados originais <span>›</span></button></section><p class="bk-note">O histórico local pode ser perdido se os dados do navegador forem apagados. Mantenha uma cópia externa. Sem a senha ou o código de recuperação, não há como abrir os dados nem os backups.</p>`;
+  return `<div class="bk-heading"><h2>Backup e segurança</h2><p>Proteja suas receitas, cardápios e compras.</p></div><section class="bk-card"><div class="bk-row"><div class="bk-icon">⟳</div><div class="bk-grow"><strong>Backup automático</strong><small>${bk.enabled ? "Ativado · a cada 5 minutos" : "Desativado"}</small></div><button class="bk-switch" role="switch" aria-label="Backup automático" aria-checked="${bk.enabled}" onclick="bkToggle()"><span></span></button></div><div class="bk-row"><span>Última cópia local</span><span>${esc(bkDate(bk.last))}</span></div><div class="bk-row"><span>Última gravação na pasta</span><span>${esc(bkDate(bk.lastExternal))}</span></div><div class="bk-row"><span>Próxima tentativa</span><span>${bk.enabled ? esc(bkDate(bk.next)) : "Pausado"}</span></div><div class="bk-row"><span>Histórico local</span><span>${bk.history.length} / 30</span></div>${bkStorageRow()}<button class="bk-main" onclick="bkRun(true)" ${bk.busy || !bk.ready ? "disabled" : ""}>${bk.busy ? "Salvando…" : "Fazer backup agora"}</button><p class="bk-note" role="status">${esc(bk.error || "As cópias automáticas ocorrem enquanto o sistema está aberto.")}</p></section><h3 class="bk-label">PASTA DE DESTINO</h3><section class="bk-card"><div class="bk-row"><div class="bk-icon">▱</div><div class="bk-grow"><strong>${esc(bk.folder?.name || "Nenhuma pasta selecionada")}</strong><small>${bk.folder ? "Pasta externa vinculada" : "Selecione uma pasta local ou sincronizada na nuvem"}</small></div></div><button class="bk-link" onclick="bkChoose()">${bk.folder ? "Alterar pasta" : "Selecionar pasta"}</button>${bk.folder ? '<button class="bk-link" onclick="bkAuthorize()">Autorizar acesso novamente</button><button class="bk-link bk-danger" onclick="bkUnlink()">Desvincular pasta</button>' : ""}${bk.folder && bk.legacyFiles ? `<p class="bk-note bk-warning" role="alert">Esta pasta tem ${bk.legacyFiles} backup(s) .sqlite de versões anteriores, <strong>sem criptografia</strong>.</p><button class="bk-link bk-danger" onclick="bkPurgeLegacy()">Apagar backups antigos sem criptografia</button>` : ""}<p class="bk-note">${typeof window.showDirectoryPicker === "function" ? "Se escolher uma pasta sincronizada, o aplicativo de nuvem fará o envio." : "Este navegador não disponibiliza seleção de pasta. Use o histórico local e exportação manual."} Não há sincronização de registros entre aparelhos.</p></section><h3 class="bk-label">SEGURANÇA</h3><section class="bk-card"><div class="bk-row"><div class="bk-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div><div class="bk-grow"><strong>Dados criptografados</strong><small>Receitas, cardápio e backups só abrem com a sua senha ou o código de recuperação</small></div></div>${idleLockMarkup()}<button class="bk-link" onclick="securityChangePassword()">Alterar senha <span>›</span></button><button class="bk-link" onclick="securityNewRecoveryCode()">Gerar novo código de recuperação <span>›</span></button></section><h3 class="bk-label">GERENCIAMENTO</h3><section class="bk-card"><button class="bk-link" onclick="bkHistory()">Histórico de backups <span>›</span></button><button class="bk-link" onclick="downloadDB()">Exportar backup criptografado <span>›</span></button><button class="bk-link" onclick="document.getElementById('restore').click()">Restaurar arquivo de backup <span>›</span></button><button class="bk-link bk-danger" onclick="resetDB()">Restaurar dados originais <span>›</span></button></section><p class="bk-note">O histórico local pode ser perdido se os dados do navegador forem apagados. Mantenha uma cópia externa. Sem a senha ou o código de recuperação, não há como abrir os dados nem os backups.</p>`;
+}
+const BK_STORAGE_STATES = {
+  true: ["Protegido", ""],
+  false: [
+    "Pode ser apagado",
+    "O navegador pode apagar os dados deste app se faltar espaço ou depois de um tempo sem uso. Instale o app na tela inicial e mantenha um backup fora do aparelho.",
+  ],
+  null: ["Sem suporte", ""],
+  undefined: ["Verificando…", ""],
+};
+function bkStorageRow() {
+  const [label, warning] = BK_STORAGE_STATES[bk.persisted];
+  return `<div class="bk-row"><span>Armazenamento neste aparelho</span><span>${label}</span></div>${warning ? `<p class="bk-note bk-warning">${warning}</p>` : ""}`;
+}
+/**
+ * Pede ao navegador para não apagar os dados do app (IndexedDB, localStorage) quando faltar
+ * espaço. Chrome e Safari decidem sozinhos (app instalado costuma ganhar); o Firefox pergunta.
+ */
+async function bkPersist() {
+  if (!navigator.storage?.persist) {
+    bk.persisted = null;
+  } else {
+    try {
+      bk.persisted = (await navigator.storage.persisted()) || (await navigator.storage.persist());
+    } catch {
+      bk.persisted = false;
+    }
+  }
+  bkUI();
 }
 async function bkInit() {
+  bkPersist();
   try {
     const [settings, folder, history] = await Promise.all([
       bkStore("backup-settings"),
@@ -402,13 +433,61 @@ function renderBackup(a) {
   a.innerHTML = `<div id="backupView" class="bk-view">${bkMarkup()}</div>`;
 }
 
-/** Exporta um backup criptografado (.pratinho), que abre com a senha ou o código de recuperação. */
+/**
+ * Exporta um backup criptografado (.pratinho), que abre com a senha ou o código de recuperação.
+ * No celular usa o menu de compartilhar (salvar em Arquivos, enviar por e-mail…), porque no
+ * iPhone o app instalado não tem uma pasta de downloads acessível. Nos demais casos, baixa.
+ */
 async function downloadDB() {
-  const file = await packBackupFile(db.export());
-  let u = URL.createObjectURL(new Blob([file], { type: "application/octet-stream" })),
+  const bytes = await packBackupFile(db.export());
+  const name = "pratinho-backup-" + new Date().toISOString().slice(0, 10) + ".pratinho";
+  const file = new File([bytes], name, { type: "application/octet-stream" });
+  if (bkCanShare(file)) {
+    const result = await bkShare(file);
+    if (result === "shared" || result === "canceled") return;
+    if (result === "needs-tap") return bkShareAsk(file);
+  }
+  bkDownload(file);
+}
+/** Só em telas de toque: no computador, baixar o arquivo é o esperado. */
+function bkCanShare(file) {
+  return (
+    matchMedia("(pointer: coarse)").matches &&
+    typeof navigator.share === "function" &&
+    !!navigator.canShare?.({ files: [file] })
+  );
+}
+async function bkShare(file) {
+  try {
+    await navigator.share({ files: [file], title: "Backup do Pratinho" });
+    return "shared";
+  } catch (e) {
+    if (e.name === "AbortError") return "canceled";
+    // O Safari exige um toque recente; a criptografia pode ter demorado demais.
+    if (e.name === "NotAllowedError") return "needs-tap";
+    return "failed";
+  }
+}
+/** Segundo toque para compartilhar, ou baixar se não der. */
+function bkShareAsk(file) {
+  show(
+    `<h2 class="font-bold text-xl mb-3">Backup pronto</h2><p class="mb-3">${esc(file.name)}</p><button class="${btn}" type="button" id="shareNow">Compartilhar</button> <button class="${light}" type="button" id="shareDownload">Baixar</button>`,
+  );
+  $("shareNow").onclick = async () => {
+    const result = await bkShare(file);
+    closeModal();
+    if (result === "failed" || result === "needs-tap") bkDownload(file);
+  };
+  $("shareDownload").onclick = () => {
+    closeModal();
+    bkDownload(file);
+  };
+}
+function bkDownload(file) {
+  const u = URL.createObjectURL(file),
     a = document.createElement("a");
   a.href = u;
-  a.download = "pratinho-backup-" + new Date().toISOString().slice(0, 10) + ".pratinho";
+  a.download = file.name;
   document.body.appendChild(a);
   a.click();
   a.remove();

@@ -29,7 +29,8 @@ senha criptografa receitas, cardápio e backups (ver [Segurança](#segurança)).
 
 O app pode ser instalado (ícone na tela inicial, janela própria) quando servido por HTTPS. O plano
 completo está em [BACKLOG.md](BACKLOG.md); hoje estão prontos o manifest, os ícones, as meta tags
-(fase 1) e o service worker com aviso de atualização (fase 2). A publicação no GitHub Pages vem nas
+(fase 1), o service worker com aviso de atualização (fase 2) e os recursos de app instalado:
+armazenamento persistente, bloqueio automático e exportação pelo menu de compartilhar (fase 3). A publicação no GitHub Pages vem nas
 próximas fases.
 
 - As tags de PWA (`<link rel="manifest">`, `apple-touch-icon`, metas iOS) **não ficam no
@@ -47,6 +48,14 @@ próximas fases.
   janelas do app forem fechadas. O app procura atualização ao voltar para a tela e a cada hora.
 - O registro só acontece em `dist/index.html` servido por HTTP(S): no `index.html` de
   desenvolvimento e no arquivo único não há `<link rel="manifest">`, e `pwa.js` não faz nada.
+- **Armazenamento persistente:** ao desbloquear, o app pede `navigator.storage.persist()` para o
+  navegador não apagar os dados quando faltar espaço. Chrome e Safari decidem sozinhos (app
+  instalado costuma ganhar); o Firefox pergunta. O resultado aparece em Backup, com um aviso quando
+  os dados podem ser apagados.
+- **Exportar no celular:** em telas de toque com `navigator.share` para arquivos, "Exportar
+  backup" abre o menu de compartilhar (salvar em Arquivos, e-mail…). Se o navegador recusar por
+  falta de toque recente, aparece um botão para compartilhar com um segundo toque; outros erros, ou
+  computador, baixam o arquivo.
 - `theme-color` acompanha o tema escolhido no app (`applyTheme5` em `src/js/core/theme.js`).
 - Ícones: edite `icons/icon.svg` (quadrado arredondado, usado em `any` e como favicon) ou
   `icons/icon-maskable.svg` (fundo sangrado, coração dentro da zona segura de 80%, usado em
@@ -103,6 +112,7 @@ src/
     security/
       vault.js             Criptografia: cofre de chaves, senha, código de recuperação, arquivos
       account.js           Alterar senha e gerar novo código (tela de Backup)
+      idle-lock.js         Bloqueio automático por inatividade
     auth/login.js          Tela de entrada: criar senha, desbloquear, recuperar acesso
     main.js                Inicialização
 ```
@@ -149,8 +159,13 @@ Os dados ficam criptografados no navegador com Web Crypto. Funciona offline e vi
   trocada, são rejeitadas. Com o cofre criado, cópias sem criptografia não são aceitas.
 - **Cofre.** Cada gravação do cofre recebe uma geração maior, e só a cópia mais recente vale:
   se uma troca de senha não chegar a uma das cópias, a senha antiga não volta a funcionar.
-- **Desbloqueio.** A chave só existe em memória. "Bloquear", no menu da conta, recarrega a página
-  e apaga a chave e os dados da memória.
+- **Desbloqueio.** A chave só existe em memória. "Bloquear", no menu da conta, espera os
+  salvamentos pendentes, recarrega a página e apaga a chave e os dados da memória.
+- **Bloqueio automático** (`src/js/security/idle-lock.js`). Depois de 5 minutos sem toque, tecla
+  ou rolagem, o app bloqueia do mesmo jeito. O tempo em segundo plano conta: ao voltar, se passou
+  do limite, bloqueia na hora. Sair da tela por si só não bloqueia (escolher um arquivo ou
+  compartilhar um backup também tira o app da tela no celular). O tempo (1, 5, 15, 30 min ou
+  nunca) fica em Backup › Segurança e é guardado no localStorage.
 - **Migração.** Quem já tinha dados de versões anteriores cria a senha no primeiro acesso, e o
   banco e o histórico são criptografados nesse momento. A importação ainda aceita `.sqlite` sem
   criptografia (backups antigos).

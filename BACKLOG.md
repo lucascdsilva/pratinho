@@ -13,10 +13,11 @@
       `src/sw/sw.js`) com a lista de arquivos e o hash do conteúdo no nome do cache;
       cache-first; caches antigos apagados no `activate`; registro só em `dist/index.html`
       servido por HTTP(S); aviso "Nova versão disponível" com Atualizar/Depois.
+* [x] **Fase 3 — Recursos do app instalado.** `navigator.storage.persist()` após o
+      desbloqueio, com o estado em Backup; bloqueio por inatividade (padrão 5 min, configurável;
+      o tempo em segundo plano conta, mas sair da tela não bloqueia sozinho); exportar backup
+      via `navigator.share` em telas de toque, com download como alternativa.
 * [ ] **Fase 0 — Hospedagem.** Criar o repositório remoto e ativar o GitHub Pages com HTTPS.
-* [ ] **Fase 3 — Recursos do app instalado.** `navigator.storage.persist()` após o desbloqueio;
-      bloqueio por inatividade (5 min e ao ir para segundo plano); exportar backup via
-      `navigator.share` com arquivo, com download como alternativa.
 * [ ] **Fase 4 — Publicação e migração.** GitHub Actions publica `dist/` a cada push na branch
       principal; aviso de primeira execução explicando como trazer dados da versão em arquivo
       (exportar `.pratinho` e importar). Cada origem (`file://`, `localhost`, domínio) tem
