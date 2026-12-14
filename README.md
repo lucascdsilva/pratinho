@@ -112,6 +112,8 @@ Os dados ficam criptografados no navegador com Web Crypto. Funciona offline e vi
   protegida pela senha e pelo código vigentes na hora do backup, então abrem em outro navegador.
 - **Integridade.** O AES-GCM autentica os dados: cópias adulteradas, ou com a data de gravação
   trocada, são rejeitadas. Com o cofre criado, cópias sem criptografia não são aceitas.
+- **Cofre.** Cada gravação do cofre recebe uma geração maior, e só a cópia mais recente vale:
+  se uma troca de senha não chegar a uma das cópias, a senha antiga não volta a funcionar.
 - **Desbloqueio.** A chave só existe em memória. "Bloquear", no menu da conta, recarrega a página
   e apaga a chave e os dados da memória.
 - **Migração.** Quem já tinha dados de versões anteriores cria a senha no primeiro acesso, e o
@@ -137,7 +139,8 @@ DB Browser for SQLite) e rode `npm run seed`.
 - A criptografia protege os dados guardados. Com o app desbloqueado, quem estiver no computador
   vê os dados. Não há bloqueio automático por inatividade.
 - Arquivos `.sqlite` gravados na pasta externa por versões anteriores continuam sem
-  criptografia. Os novos são `.pratinho`. Apague os antigos se não precisar deles.
+  criptografia. A tela de Backup avisa quando eles existem e oferece um botão para apagá-los.
+  Exportações `.sqlite` baixadas antes da criptografia também precisam ser apagadas à mão.
 - Passkey (WebAuthn) não funciona via `file://`: veja o [BACKLOG.md](BACKLOG.md).
 - Há CSS acumulado de versões anteriores, com regras sobrepostas e `!important`, que pode ser
   consolidado.

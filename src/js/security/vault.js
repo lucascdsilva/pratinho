@@ -131,16 +131,24 @@ async function loadVault() {
     const v = JSON.parse(localStorage.getItem(LS_VAULT_KEY) || "null");
     if (v) found.push(v);
   } catch {}
+  // Só vale a geração mais recente: se uma troca de senha não chegou a uma das cópias, a cópia
+  // antiga (com a senha antiga) é ignorada em vez de continuar abrindo os dados.
+  const valid = found.filter((v) => v?.v === VAULT_VERSION);
+  const newest = Math.max(...valid.map((v) => v.gen || 0));
   const seen = new Set();
-  vaultCopies = found.filter((v) => {
+  vaultCopies = valid.filter((v) => {
     const k = JSON.stringify(v);
-    return v?.v === VAULT_VERSION && !seen.has(k) && seen.add(k);
+    return (v.gen || 0) === newest && !seen.has(k) && seen.add(k);
   });
   return vaultCopies.length > 0;
 }
 
-/** Grava o cofre nas duas cópias. Lança erro se nenhuma gravação der certo. */
+/**
+ * Grava o cofre nas duas cópias, com uma geração maior que a anterior.
+ * Lança erro se nenhuma gravação der certo.
+ */
 async function saveVault(v) {
+  v = { ...v, gen: Math.max(Date.now(), (vault?.gen || 0) + 1) };
   let ok = false;
   try {
     localStorage.setItem(LS_VAULT_KEY, JSON.stringify(v));
