@@ -244,19 +244,87 @@ async function bkRestore(id) {
   const h = bk.history.find((x) => x.id === id);
   if (!h || !confirm("Restaurar esta versão? Uma cópia dos dados atuais será criada antes."))
     return;
+  let candidate;
   try {
-    bkValidate(h.bytes);
+    candidate = new SQL.Database(h.bytes);
+    validateBackupDb(candidate);
     if (!(await bkBefore("Antes de restaurar"))) return;
-    const candidate = new SQL.Database(h.bytes);
     db.close();
     db = candidate;
+    candidate = null;
     ensureExtras();
     save();
     closeModal();
     render();
   } catch (e) {
     alert("Falha na restauração: " + e.message);
+  } finally {
+    candidate?.close();
   }
+}
+
+const RECIPE_KINDS = ["Café da manhã", "Lanche da tarde", "Refeição principal"];
+
+/**
+ * Valida um banco vindo de fora do banco atual (arquivo importado ou histórico) antes de usá-lo.
+ *
+ * Os ids de receita e os dias entram sem escape em atributos onclick (ex.: detail(${r.id})),
+ * então PRECISAM ser inteiros: um .sqlite montado com ids em texto injetaria código na página.
+ * Gatilhos são recusados porque poderiam alterar os dados depois da validação.
+ */
+function validateBackupDb(candidate) {
+  const all = (sql) => candidate.exec(sql)[0]?.values || [];
+  const isText = (v) => typeof v === "string" && v.trim() !== "";
+
+  if (all("PRAGMA integrity_check")[0]?.[0] !== "ok") throw Error("Banco com falha de integridade");
+  if (all("SELECT name FROM sqlite_master WHERE type IN ('trigger','view')").length)
+    throw Error("Banco contém gatilhos ou visões");
+
+  // recipes.id precisa ser INTEGER PRIMARY KEY (alias do rowid): o SQLite só aceita inteiros nele.
+  const cols = all("PRAGMA table_info(recipes)"); // [cid, name, type, notnull, default, pk]
+  const pk = cols.filter((c) => c[5] > 0);
+  if (pk.length !== 1 || pk[0][1] !== "id" || String(pk[0][2]).toUpperCase() !== "INTEGER")
+    throw Error("Tabela de receitas inválida");
+
+  const rr = all("SELECT id,name,kind,ingredients,steps FROM recipes");
+  const ids = new Set();
+  for (const [id, name, kind, ingredients, steps] of rr) {
+    if (!Number.isInteger(id) || !isText(name) || !RECIPE_KINDS.includes(kind) || !isText(steps))
+      throw Error("Receitas inválidas");
+    let x;
+    try {
+      x = JSON.parse(ingredients);
+    } catch {
+      throw Error("Ingredientes inválidos");
+    }
+    if (
+      !Array.isArray(x) ||
+      x.some(
+        (i) =>
+          !i ||
+          !isText(i.name) ||
+          !isText(i.unit) ||
+          !isText(i.category) ||
+          !Number.isFinite(i.qty) ||
+          i.qty <= 0,
+      )
+    )
+      throw Error("Ingredientes inválidos");
+    ids.add(id);
+  }
+
+  const mm = all("SELECT day,slot,recipe FROM menu");
+  if (
+    mm.length !== 120 ||
+    new Set(mm.map((r) => r[0] + "|" + r[1])).size !== 120 ||
+    mm.some(
+      ([d, slot, recipeId]) =>
+        !Number.isInteger(d) || d < 1 || d > 30 || !slots.includes(slot) || !ids.has(recipeId),
+    )
+  )
+    throw Error("Cardápio inválido");
+
+  all("SELECT week,item FROM checked");
 }
 
 function renderBackup(a) {
@@ -292,30 +360,7 @@ async function importBackupFile(e) {
   let candidate;
   try {
     candidate = new SQL.Database(new Uint8Array(await f.arrayBuffer()));
-    let rr = candidate.exec("SELECT id,name,kind,ingredients,steps FROM recipes")[0]?.values || [];
-    let mm = candidate.exec("SELECT day,slot,recipe FROM menu")[0]?.values || [];
-    candidate.exec("SELECT week,item FROM checked");
-    if (
-      mm.length !== 120 ||
-      new Set(mm.map((r) => r[0] + r[1])).size !== 120 ||
-      mm.some(
-        (r) =>
-          r[0] < 1 ||
-          r[0] > 30 ||
-          !Number.isInteger(r[0]) ||
-          !slots.includes(r[1]) ||
-          !rr.some((x) => x[0] === r[2]),
-      )
-    )
-      throw Error("Cardápio inválido");
-    for (let r of rr) {
-      let x = JSON.parse(r[3]);
-      if (
-        !Array.isArray(x) ||
-        x.some((i) => !i.name || !i.unit || !i.category || !Number.isFinite(i.qty) || i.qty <= 0)
-      )
-        throw Error("Ingredientes inválidos");
-    }
+    validateBackupDb(candidate);
     if (confirm("Substituir banco atual pelo backup?")) {
       if (!(await bkBefore("Antes de importar backup"))) return;
       db.close();
