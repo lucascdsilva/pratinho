@@ -1,0 +1,4 @@
+/* Entrada do Tailwind. A saída vai para vendor/tailwind.css (npm run vendor). */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;

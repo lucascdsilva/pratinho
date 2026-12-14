@@ -4,12 +4,18 @@
   "private": true,
   "description": "Pratinho — planejamento de alimentação infantil (12–23 meses), 100% no navegador.",
   "scripts": {
+    "postinstall": "node scripts/vendor.mjs",
+    "prebuild": "node scripts/vendor.mjs",
     "build": "node scripts/build.mjs",
     "seed": "node scripts/seed.mjs",
+    "vendor": "node scripts/vendor.mjs",
     "format": "prettier --write .",
     "check": "prettier --check ."
   },
   "devDependencies": {
-    "prettier": "^3.3.3"
+    "alpinejs": "3.14.9",
+    "prettier": "^3.3.3",
+    "sql.js": "1.13.0",
+    "tailwindcss": "3.4.17"
   }
 }

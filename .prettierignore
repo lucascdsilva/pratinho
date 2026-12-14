@@ -2,3 +2,4 @@ node_modules/
 dist/
 legacy/
 src/js/data/seed.js
+vendor/

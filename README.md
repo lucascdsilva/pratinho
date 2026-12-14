@@ -6,20 +6,30 @@ em um banco SQLite ([sql.js](https://sql.js.org)) salvo no IndexedDB e no localS
 
 ## Como rodar
 
-Abra o `index.html` no navegador (funciona direto do disco, via `file://`). É preciso internet
-para carregar as bibliotecas do CDN (Tailwind, Alpine.js e sql.js).
+Requer Node.js 18+. Depois de clonar, rode uma vez:
+
+```sh
+npm install
+```
+
+Isso baixa as bibliotecas (Tailwind, Alpine.js e sql.js) e gera a pasta `vendor/`. Depois, abra o
+`index.html` no navegador (funciona direto do disco, via `file://`). O app funciona **100%
+offline**: nada é carregado da internet.
+
+Para distribuir, use o `dist/pratinho.html` gerado por `npm run build`. É um arquivo único, que
+abre offline em qualquer computador, sem Node.
 
 Login de demonstração: `admin` / `admin`. Ele **não** protege os dados: veja
 [`src/js/auth/login.js`](src/js/auth/login.js).
 
 ## Comandos
 
-Requer Node.js 18+. Rode `npm install` uma vez.
-
 | Comando          | O que faz                                                     |
 | ---------------- | ------------------------------------------------------------- |
+| `npm install`    | Instala dependências e gera `vendor/`                         |
 | `npm run build`  | Gera `dist/pratinho.html`, um arquivo único com tudo embutido |
 | `npm run seed`   | Regera `src/js/data/seed.js` a partir de `data/seed.sqlite`   |
+| `npm run vendor` | Atualiza `vendor/` (bibliotecas e CSS do Tailwind)            |
 | `npm run format` | Formata o código com Prettier                                 |
 | `npm run check`  | Verifica a formatação sem alterar arquivos                    |
 
@@ -31,8 +41,16 @@ data/seed.sqlite           Banco inicial (48 receitas + cardápio de 30 dias)
 scripts/
   build.mjs                Gera dist/pratinho.html (arquivo único)
   seed.mjs                 Converte data/seed.sqlite em src/js/data/seed.js
+  vendor.mjs               Copia as bibliotecas para vendor/ e gera o CSS do Tailwind
+tailwind.config.js         Arquivos em que o Tailwind procura classes
+vendor/                    GERADO no npm install (fora do git): bibliotecas de terceiros
+  alpine.min.js            Alpine.js
+  sql-wasm.js              sql.js
+  sql-wasm-binary.js       sql-wasm.wasm em base64 (fetch não funciona via file://)
+  tailwind.css             Só as classes do Tailwind usadas no projeto
+  licenses/                Licenças das bibliotecas
 src/
-  styles/                  CSS, numerado na ordem da cascata
+  styles/                  CSS, numerado na ordem da cascata (+ tailwind.input.css)
   js/
     core/
       state.js             Estado global (tela, dia, semana, filtros)
@@ -66,7 +84,13 @@ src/
 - **Persistência.** Após qualquer alteração no banco, chame `save()` e depois `render()`.
 - **CSS.** A ordem dos arquivos em `src/styles/` reproduz a cascata do arquivo original, onde
   estilos posteriores sobrescrevem os anteriores. Não reordene sem testar. Estilos novos vão no
-  arquivo da tela correspondente ou em um novo arquivo no fim da lista.
+  arquivo da tela correspondente ou em um novo arquivo no fim da lista. O `vendor/tailwind.css`
+  é carregado por último, como fazia o CDN.
+- **Bibliotecas.** As versões ficam fixadas no `package.json`. O `vendor/` não vai para o git: é
+  gerado a partir do `node_modules` no `npm install` e antes de cada `npm run build`. Para
+  atualizar uma biblioteca, mude a versão, rode `npm install` e teste o app.
+- **Tailwind.** O CSS contém só as classes encontradas no `index.html` e em `src/js`. Depois de
+  usar uma classe do Tailwind que ainda não aparecia no projeto, rode `npm run vendor`.
 
 ### Banco de dados
 
@@ -85,7 +109,7 @@ DB Browser for SQLite) e rode `npm run seed`.
 - O login é só visual: as credenciais estão no código e os dados não são criptografados.
 - No carregamento, o localStorage tem prioridade sobre o IndexedDB. Se uma gravação no
   localStorage falhar, uma versão antiga pode ser carregada.
-- Depende de CDN, então não funciona offline. `cdn.tailwindcss.com` é a versão de
-  desenvolvimento do Tailwind.
 - Há CSS acumulado de versões anteriores, com regras sobrepostas e `!important`, que pode ser
   consolidado.
+
+Melhorias planejadas: veja o [BACKLOG.md](BACKLOG.md).

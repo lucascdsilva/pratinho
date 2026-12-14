@@ -4,9 +4,8 @@ $("restore").onchange = importBackupFile;
 
 (async () => {
   try {
-    SQL = await initSqlJs({
-      locateFile: (f) => "https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.13.0/" + f,
-    });
+    // O .wasm vem embutido (vendor/sql-wasm-binary.js): fetch() não funciona via file://.
+    SQL = await initSqlJs({ wasmBinary: from64(SQL_WASM_BASE64) });
     let saved;
     try {
       saved = localStorage.getItem("pratinho-db-v1");
@@ -40,8 +39,6 @@ $("restore").onchange = importBackupFile;
     render();
     bkInit();
   } catch (e) {
-    $("status").textContent =
-      "Falha ao iniciar. Verifique a conexão com a internet para carregar SQLite. Detalhe: " +
-      e.message;
+    $("status").textContent = "Falha ao iniciar o banco de dados. Detalhe: " + e.message;
   }
 })();
