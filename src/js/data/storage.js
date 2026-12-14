@@ -2,6 +2,7 @@
 //
 // Chaves usadas:
 //   'sqlite'          → bytes do banco atual (ver save() em database.js)
+//   'sqlite-saved-at' → quando 'sqlite' foi salvo (ms); decide entre esta cópia e a do localStorage
 //   'backup-settings' → { enabled, lastExternal }
 //   'backup-folder'   → FileSystemDirectoryHandle da pasta externa
 //   'backup-history'  → [{ id, time, reason, bytes }] (até 30 versões)
@@ -22,20 +23,34 @@ function openStore() {
   }));
 }
 
+/**
+ * Lê o banco salvo e quando foi salvo. Devolve undefined se não houver banco.
+ * Cópias de versões antigas não têm data: savedAt = 0.
+ */
 async function idbRead() {
   let d = await openStore();
   return new Promise((resolve, reject) => {
-    let r = d.transaction("data").objectStore("data").get("sqlite");
-    r.onsuccess = () => resolve(r.result);
-    r.onerror = () => reject(r.error);
+    let t = d.transaction("data"),
+      s = t.objectStore("data"),
+      bytes = s.get("sqlite"),
+      savedAt = s.get("sqlite-saved-at");
+    t.oncomplete = () =>
+      resolve(
+        bytes.result ? { bytes: bytes.result, savedAt: Number(savedAt.result) || 0 } : undefined,
+      );
+    t.onerror = () => reject(t.error);
+    t.onabort = () => reject(t.error);
   });
 }
 
-async function idbWrite(value) {
+/** Grava o banco e a data na mesma transação (as duas chaves mudam juntas ou nenhuma muda). */
+async function idbWrite(bytes, savedAt) {
   let d = await openStore();
   return new Promise((resolve, reject) => {
-    let t = d.transaction("data", "readwrite");
-    t.objectStore("data").put(value, "sqlite");
+    let t = d.transaction("data", "readwrite"),
+      s = t.objectStore("data");
+    s.put(bytes, "sqlite");
+    s.put(savedAt, "sqlite-saved-at");
     t.oncomplete = resolve;
     t.onerror = () => reject(t.error);
     t.onabort = () => reject(t.error);

@@ -81,7 +81,11 @@ src/
   que chama funções globais.
 - **Segurança de HTML.** Todo dado vindo do banco passa por `esc()` antes de entrar em um
   template.
-- **Persistência.** Após qualquer alteração no banco, chame `save()` e depois `render()`.
+- **Persistência.** Após qualquer alteração no banco, chame `save()` e depois `render()`. O banco
+  é gravado em duas cópias: IndexedDB (principal) e localStorage (reserva). Cada uma guarda a
+  data em que foi salva, e ao abrir o app vence a mais recente que estiver íntegra. Se o
+  IndexedDB não responder na abertura, o app não grava nele naquela sessão, para não apagar dados
+  que não foram carregados.
 - **CSS.** A ordem dos arquivos em `src/styles/` reproduz a cascata do arquivo original, onde
   estilos posteriores sobrescrevem os anteriores. Não reordene sem testar. Estilos novos vão no
   arquivo da tela correspondente ou em um novo arquivo no fim da lista. O `vendor/tailwind.css`
@@ -107,8 +111,6 @@ DB Browser for SQLite) e rode `npm run seed`.
 ## Pontos conhecidos
 
 - O login é só visual: as credenciais estão no código e os dados não são criptografados.
-- No carregamento, o localStorage tem prioridade sobre o IndexedDB. Se uma gravação no
-  localStorage falhar, uma versão antiga pode ser carregada.
 - Há CSS acumulado de versões anteriores, com regras sobrepostas e `!important`, que pode ser
   consolidado.
 

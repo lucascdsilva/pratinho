@@ -26,27 +26,98 @@ function ensureExtras() {
   db.run("CREATE TABLE IF NOT EXISTS favorites(recipe INTEGER PRIMARY KEY)");
 }
 
+// O banco é salvo em duas cópias: IndexedDB (principal) e localStorage (reserva, para
+// navegadores que bloqueiam o IndexedDB). Cada cópia guarda quando foi salva, e no
+// carregamento vence a mais recente. Assim, se uma gravação falhar, a cópia
+// desatualizada nunca é escolhida no lugar da outra.
+const LS_DB_KEY = "pratinho-db-v1";
+const LS_SAVED_AT_KEY = "pratinho-db-v1-saved-at";
+
+/** Data da última gravação (ms). Sempre cresce, mesmo se o relógio do sistema voltar. */
+let lastSavedAt = 0;
+
+/**
+ * false quando a leitura do IndexedDB falhou na abertura: nesse caso ele pode conter
+ * dados que não foram carregados, e gravar por cima os apagaria.
+ */
+let idbWritable = true;
+
 /** Persiste o banco no IndexedDB e no localStorage. Chame após toda alteração. */
 function save() {
   bk.dirty = true;
   ensureExtras();
-  let snapshot = db.export();
-  idbWrite(snapshot)
-    .then(() => {
-      $("status").classList.add("quiet");
-    })
-    .catch(() => {});
-  try {
-    localStorage.setItem(
-      "pratinho-db-v1",
-      btoa(Array.from(db.export(), (x) => String.fromCharCode(x)).join("")),
-    );
+  const bytes = db.export();
+  const savedAt = (lastSavedAt = Math.max(Date.now(), lastSavedAt + 1));
+  const saved = () => {
     $("status").classList.add("quiet");
     $("status").textContent = "Dados salvos neste navegador.";
-  } catch (e) {
+  };
+  let lsOK = false;
+  try {
+    // Dados antes da data: se os dados falharem, a data antiga continua valendo.
+    localStorage.setItem(
+      LS_DB_KEY,
+      btoa(Array.from(bytes, (x) => String.fromCharCode(x)).join("")),
+    );
+    localStorage.setItem(LS_SAVED_AT_KEY, String(savedAt));
+    lsOK = true;
+    saved();
+  } catch {}
+  const failed = () => {
+    if (lsOK) return;
     $("status").classList.remove("quiet");
     $("status").textContent = "Não foi possível salvar localmente. Exporte um backup.";
+  };
+  if (idbWritable) idbWrite(bytes, savedAt).then(saved, failed);
+  else failed();
+}
+
+/**
+ * Abre o banco salvo mais recente (IndexedDB ou localStorage) ou, se não houver, o inicial.
+ * Devolve { db, persistent }: persistent indica se há onde gravar as próximas alterações.
+ */
+async function loadSavedDb() {
+  const copies = [];
+  let idbOK = true;
+  try {
+    const copy = await Promise.race([
+      idbRead(),
+      new Promise((_, reject) => setTimeout(() => reject(Error("timeout")), 5000)),
+    ]);
+    if (copy) copies.push({ ...copy, source: "idb" });
+  } catch {
+    idbOK = false;
   }
+  let lsOK = false;
+  try {
+    const text = localStorage.getItem(LS_DB_KEY);
+    if (text)
+      copies.push({
+        bytes: from64(text),
+        savedAt: Number(localStorage.getItem(LS_SAVED_AT_KEY)) || 0,
+        source: "ls",
+      });
+    localStorage.setItem("pratinho-test", "1");
+    localStorage.removeItem("pratinho-test");
+    lsOK = true;
+  } catch {}
+
+  idbWritable = idbOK;
+
+  // Mais recente primeiro. Empate (cópias de versões antigas, sem data): IndexedDB.
+  copies.sort((a, b) => b.savedAt - a.savedAt || (a.source === "idb" ? -1 : 1));
+  for (const copy of copies) {
+    let candidate;
+    try {
+      candidate = new SQL.Database(copy.bytes);
+      candidate.exec("SELECT id FROM recipes LIMIT 1");
+      lastSavedAt = copy.savedAt;
+      return { db: candidate, persistent: idbOK || lsOK };
+    } catch {
+      candidate?.close(); // cópia corrompida: tenta a próxima
+    }
+  }
+  return { db: new SQL.Database(from64(SEED)), persistent: idbOK || lsOK };
 }
 
 function recipe(id) {
