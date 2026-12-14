@@ -17,10 +17,13 @@ function prefSet(k, v) {
 let theme5 = prefGet("pratinho-theme", "auto");
 
 function applyTheme5(v) {
-  document.documentElement.classList.toggle(
-    "theme-dark",
-    v === "dark" || (v === "auto" && matchMedia("(prefers-color-scheme: dark)").matches),
-  );
+  const dark = v === "dark" || (v === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
+  document.documentElement.classList.toggle("theme-dark", dark);
+  // Barra do sistema (app instalado / navegador móvel) acompanha o tema do app,
+  // não só o do aparelho. Cores = fundo do body em 02-theme-ios.css / 04-components.css.
+  document
+    .querySelectorAll('meta[name="theme-color"]')
+    .forEach((m) => m.setAttribute("content", dark ? "#171719" : "#f2f2f7"));
 }
 
 applyTheme5(theme5);

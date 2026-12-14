@@ -1,5 +1,31 @@
 # Backlog
 
+## PWA (app instalável)
+
+**Decisão:** hospedar no GitHub Pages, servindo `dist/` (`dist/index.html` + `manifest.webmanifest`
+
+- `icons/`). A CSP vai por `<meta http-equiv>`, pois o Pages não permite cabeçalhos próprios.
+
+* [x] **Fase 1 — Manifest e ícones.** `manifest.webmanifest`, ícones 192/512/maskable/180,
+      `theme-color` que acompanha o tema, metas iOS; build gera `dist/index.html`. Em
+      `localhost`, `Page.getInstallabilityErrors` volta vazio no Chromium.
+* [ ] **Fase 0 — Hospedagem.** Criar o repositório remoto e ativar o GitHub Pages com HTTPS.
+* [ ] **Fase 2 — Service worker e atualização.** `build.mjs` gera `dist/sw.js` com a lista de
+      arquivos e o hash do build no nome do cache; cache-first; caches antigos apagados no
+      `activate`; registro só fora de `file://`; aviso "Nova versão disponível".
+* [ ] **Fase 3 — Recursos do app instalado.** `navigator.storage.persist()` após o desbloqueio;
+      bloqueio por inatividade (5 min e ao ir para segundo plano); exportar backup via
+      `navigator.share` com arquivo, com download como alternativa.
+* [ ] **Fase 4 — Publicação e migração.** GitHub Actions publica `dist/` a cada push na branch
+      principal; aviso de primeira execução explicando como trazer dados da versão em arquivo
+      (exportar `.pratinho` e importar). Cada origem (`file://`, `localhost`, domínio) tem
+      armazenamento próprio: nada migra sozinho.
+* [ ] **Fase 5 — Testes.** Instalabilidade, offline pelo SW, fluxo de atualização, suítes atuais
+      e instalação manual em Android, iOS e desktop.
+
+**Concluído quando:** o app publicado instala em Chrome/Edge/Android e Safari iOS, abre sem
+internet e atualiza sem perder dados.
+
 ## Migrar para Vite com módulos ES
 
 **Situação atual.** Os 15 arquivos de `src/js` são scripts clássicos que compartilham variáveis

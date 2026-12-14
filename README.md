@@ -16,30 +16,52 @@ Isso baixa as bibliotecas (Tailwind, Alpine.js e sql.js) e gera a pasta `vendor/
 `index.html` no navegador (funciona direto do disco, via `file://`). O app funciona **100%
 offline**: nada é carregado da internet.
 
-Para distribuir, use o `dist/pratinho.html` gerado por `npm run build`. É um arquivo único, que
-abre offline em qualquer computador, sem Node.
+Para distribuir, rode `npm run build`. Ele gera duas versões em `dist/`:
+
+- `dist/pratinho.html`: arquivo único, que abre offline em qualquer computador, sem Node.
+- `dist/index.html` + `manifest.webmanifest` + `icons/`: versão para hospedar (GitHub Pages),
+  instalável como app (PWA). Ver [PWA](#pwa).
 
 Na primeira vez, o app pede para **criar uma senha** e mostra um **código de recuperação**. A
 senha criptografa receitas, cardápio e backups (ver [Segurança](#segurança)).
 
+## PWA
+
+O app pode ser instalado (ícone na tela inicial, janela própria) quando servido por HTTPS. O plano
+completo está em [BACKLOG.md](BACKLOG.md); hoje estão prontos o manifest, os ícones e as meta tags
+(fase 1). Service worker e publicação no GitHub Pages vêm nas próximas fases.
+
+- As tags de PWA (`<link rel="manifest">`, `apple-touch-icon`, metas iOS) **não ficam no
+  `index.html`**: o build as insere no lugar do comentário `<!-- pwa: … -->`, só em
+  `dist/index.html`. Por `file://` o navegador bloqueia o manifest e não instala nada.
+- Para testar a instalação localmente, sirva a pasta por HTTP (`localhost` conta como origem
+  segura), por exemplo `python3 -m http.server` na raiz e abra `http://localhost:8000/dist/`.
+- `theme-color` acompanha o tema escolhido no app (`applyTheme5` em `src/js/core/theme.js`).
+- Ícones: edite `icons/icon.svg` (quadrado arredondado, usado em `any` e como favicon) ou
+  `icons/icon-maskable.svg` (fundo sangrado, coração dentro da zona segura de 80%, usado em
+  `maskable` e `apple-touch-icon`) e exporte os PNGs nos tamanhos do manifest: 192 e 512
+  (`icon-*.png`), 512 (`icon-maskable-512.png`) e 180 (`apple-touch-icon.png`).
+
 ## Comandos
 
-| Comando          | O que faz                                                     |
-| ---------------- | ------------------------------------------------------------- |
-| `npm install`    | Instala dependências e gera `vendor/`                         |
-| `npm run build`  | Gera `dist/pratinho.html`, um arquivo único com tudo embutido |
-| `npm run seed`   | Regera `src/js/data/seed.js` a partir de `data/seed.sqlite`   |
-| `npm run vendor` | Atualiza `vendor/` (bibliotecas e CSS do Tailwind)            |
-| `npm run format` | Formata o código com Prettier                                 |
-| `npm run check`  | Verifica a formatação sem alterar arquivos                    |
+| Comando          | O que faz                                                           |
+| ---------------- | ------------------------------------------------------------------- |
+| `npm install`    | Instala dependências e gera `vendor/`                               |
+| `npm run build`  | Gera `dist/pratinho.html` (arquivo único) e `dist/index.html` (PWA) |
+| `npm run seed`   | Regera `src/js/data/seed.js` a partir de `data/seed.sqlite`         |
+| `npm run vendor` | Atualiza `vendor/` (bibliotecas e CSS do Tailwind)                  |
+| `npm run format` | Formata o código com Prettier                                       |
+| `npm run check`  | Verifica a formatação sem alterar arquivos                          |
 
 ## Estrutura
 
 ```
 index.html                 Página: marcação e ordem de carregamento de CSS/JS
+manifest.webmanifest       Manifest do app instalável (PWA)
+icons/                     Ícones do app: icon.svg e icon-maskable.svg (fontes) + PNGs gerados
 data/seed.sqlite           Banco inicial (48 receitas + cardápio de 30 dias)
 scripts/
-  build.mjs                Gera dist/pratinho.html (arquivo único)
+  build.mjs                Gera dist/pratinho.html (arquivo único) e dist/index.html (PWA)
   seed.mjs                 Converte data/seed.sqlite em src/js/data/seed.js
   vendor.mjs               Copia as bibliotecas para vendor/ e gera o CSS do Tailwind
 tailwind.config.js         Arquivos em que o Tailwind procura classes
