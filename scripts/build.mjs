@@ -2,11 +2,22 @@
 //
 //   dist/pratinho.html  arquivo único, igual ao formato original (pode ser enviado
 //                       por e-mail ou aberto direto do disco). Sem tags de PWA.
-//   dist/index.html     versão para hospedar (GitHub Pages), com manifest.webmanifest
-//                       e icons/ copiados ao lado — instalável como app (PWA).
+//   dist/index.html     versão para hospedar (GitHub Pages), com manifest.webmanifest,
+//                       icons/ e sw.js ao lado — instalável e offline como app (PWA).
+//   dist/sw.js          service worker gerado de src/sw/sw.js: lista de arquivos para o
+//                       cache e VERSION = hash do conteúdo (muda a cada build diferente).
 //
 // Uso: npm run build (o prebuild atualiza vendor/ antes)
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
@@ -63,9 +74,33 @@ writeFileSync(root + "dist/index.html", html.replace(PWA_SLOT, PWA_TAGS));
 cpSync(root + "manifest.webmanifest", root + "dist/manifest.webmanifest");
 cpSync(root + "icons", root + "dist/icons", { recursive: true });
 
+// Service worker: tudo que a versão hospedada usa, para abrir sem internet.
+// "./" é a URL que o app instalado abre (start_url); o conteúdo é o do index.html.
+const cached = [
+  "index.html",
+  "manifest.webmanifest",
+  ...readdirSync(root + "dist/icons")
+    .sort()
+    .map((f) => "icons/" + f),
+];
+const hash = createHash("sha256");
+for (const file of cached) hash.update(file).update(readFileSync(root + "dist/" + file));
+const version = hash.digest("hex").slice(0, 12);
+const template = read("src/sw/sw.js");
+for (const slot of ['"__PRATINHO_VERSION__"', '["__PRATINHO_FILES__"]']) {
+  if (!template.includes(slot)) throw new Error(`Marcador ${slot} não encontrado em src/sw/sw.js.`);
+}
+writeFileSync(
+  root + "dist/sw.js",
+  template
+    .replace('"__PRATINHO_VERSION__"', JSON.stringify(version))
+    .replace('["__PRATINHO_FILES__"]', JSON.stringify(["./", ...cached])),
+);
+
 const kb = (s) => (s.length / 1024).toFixed(0) + " KB";
 console.log(`${inlined} arquivos embutidos.`);
 console.log(`dist/pratinho.html  arquivo único (${kb(single)})`);
 console.log(
   `dist/index.html     versão hospedada / PWA (${kb(html)}) + manifest.webmanifest + icons/`,
 );
+console.log(`dist/sw.js          service worker ${version} (${cached.length + 1} URLs no cache)`);

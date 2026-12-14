@@ -9,10 +9,11 @@
 * [x] **Fase 1 — Manifest e ícones.** `manifest.webmanifest`, ícones 192/512/maskable/180,
       `theme-color` que acompanha o tema, metas iOS; build gera `dist/index.html`. Em
       `localhost`, `Page.getInstallabilityErrors` volta vazio no Chromium.
+* [x] **Fase 2 — Service worker e atualização.** `build.mjs` gera `dist/sw.js` (modelo em
+      `src/sw/sw.js`) com a lista de arquivos e o hash do conteúdo no nome do cache;
+      cache-first; caches antigos apagados no `activate`; registro só em `dist/index.html`
+      servido por HTTP(S); aviso "Nova versão disponível" com Atualizar/Depois.
 * [ ] **Fase 0 — Hospedagem.** Criar o repositório remoto e ativar o GitHub Pages com HTTPS.
-* [ ] **Fase 2 — Service worker e atualização.** `build.mjs` gera `dist/sw.js` com a lista de
-      arquivos e o hash do build no nome do cache; cache-first; caches antigos apagados no
-      `activate`; registro só fora de `file://`; aviso "Nova versão disponível".
 * [ ] **Fase 3 — Recursos do app instalado.** `navigator.storage.persist()` após o desbloqueio;
       bloqueio por inatividade (5 min e ao ir para segundo plano); exportar backup via
       `navigator.share` com arquivo, com download como alternativa.

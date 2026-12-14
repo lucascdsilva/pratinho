@@ -28,14 +28,25 @@ senha criptografa receitas, cardápio e backups (ver [Segurança](#segurança)).
 ## PWA
 
 O app pode ser instalado (ícone na tela inicial, janela própria) quando servido por HTTPS. O plano
-completo está em [BACKLOG.md](BACKLOG.md); hoje estão prontos o manifest, os ícones e as meta tags
-(fase 1). Service worker e publicação no GitHub Pages vêm nas próximas fases.
+completo está em [BACKLOG.md](BACKLOG.md); hoje estão prontos o manifest, os ícones, as meta tags
+(fase 1) e o service worker com aviso de atualização (fase 2). A publicação no GitHub Pages vem nas
+próximas fases.
 
 - As tags de PWA (`<link rel="manifest">`, `apple-touch-icon`, metas iOS) **não ficam no
   `index.html`**: o build as insere no lugar do comentário `<!-- pwa: … -->`, só em
   `dist/index.html`. Por `file://` o navegador bloqueia o manifest e não instala nada.
 - Para testar a instalação localmente, sirva a pasta por HTTP (`localhost` conta como origem
   segura), por exemplo `python3 -m http.server` na raiz e abra `http://localhost:8000/dist/`.
+- **Service worker:** o modelo fica em `src/sw/sw.js`; o build grava `dist/sw.js` com a lista de
+  arquivos e `VERSION` = hash do conteúdo. Depois da primeira visita o app abre sem internet
+  (cache-first). Os dados não passam pelo service worker: ficam no IndexedDB e no localStorage.
+- **Atualização:** um build com conteúdo diferente gera outra `VERSION`. O navegador baixa a
+  versão nova em segundo plano e `src/js/features/pwa.js` mostra "Nova versão disponível". Em
+  "Atualizar", a página espera os salvamentos pendentes, ativa a versão nova (que apaga o cache
+  antigo) e recarrega; a senha é pedida de novo. Em "Depois", a versão nova entra quando todas as
+  janelas do app forem fechadas. O app procura atualização ao voltar para a tela e a cada hora.
+- O registro só acontece em `dist/index.html` servido por HTTP(S): no `index.html` de
+  desenvolvimento e no arquivo único não há `<link rel="manifest">`, e `pwa.js` não faz nada.
 - `theme-color` acompanha o tema escolhido no app (`applyTheme5` em `src/js/core/theme.js`).
 - Ícones: edite `icons/icon.svg` (quadrado arredondado, usado em `any` e como favicon) ou
   `icons/icon-maskable.svg` (fundo sangrado, coração dentro da zona segura de 80%, usado em
@@ -61,7 +72,7 @@ manifest.webmanifest       Manifest do app instalável (PWA)
 icons/                     Ícones do app: icon.svg e icon-maskable.svg (fontes) + PNGs gerados
 data/seed.sqlite           Banco inicial (48 receitas + cardápio de 30 dias)
 scripts/
-  build.mjs                Gera dist/pratinho.html (arquivo único) e dist/index.html (PWA)
+  build.mjs                Gera dist/pratinho.html (arquivo único), dist/index.html e dist/sw.js (PWA)
   seed.mjs                 Converte data/seed.sqlite em src/js/data/seed.js
   vendor.mjs               Copia as bibliotecas para vendor/ e gera o CSS do Tailwind
 tailwind.config.js         Arquivos em que o Tailwind procura classes
@@ -73,6 +84,7 @@ vendor/                    GERADO no npm install (fora do git): bibliotecas de t
   licenses/                Licenças das bibliotecas
 src/
   styles/                  CSS, numerado na ordem da cascata (+ tailwind.input.css)
+  sw/sw.js                 Modelo do service worker (o build gera dist/sw.js)
   js/
     core/
       state.js             Estado global (tela, dia, semana, filtros)
@@ -87,6 +99,7 @@ src/
       navigation.js        Menu, barra inferior e render() (roteador de telas)
     views/                 Uma tela por arquivo: today, menu, recipes, shopping, guidance
     features/backup.js     Backup automático, histórico, exportar/importar/restaurar
+    features/pwa.js        Registra o service worker e mostra o aviso de nova versão
     security/
       vault.js             Criptografia: cofre de chaves, senha, código de recuperação, arquivos
       account.js           Alterar senha e gerar novo código (tela de Backup)
