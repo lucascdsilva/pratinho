@@ -1,0 +1,171 @@
+/* Tela de login e menu da conta. */
+#loginScreen[hidden],
+body.auth-locked #appShell {
+  display: none !important;
+}
+#loginScreen {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: #f2f2f7;
+  color: #1c1c1e;
+}
+.login-card {
+  width: min(100%, 390px);
+  padding: 32px;
+  background: #fff;
+  border-radius: 22px;
+  box-shadow: 0 8px 35px #00000009;
+}
+.login-mark {
+  width: 56px;
+  height: 56px;
+  display: grid;
+  place-items: center;
+  background: #e8f1ff;
+  color: #007aff;
+  border-radius: 16px;
+  margin-bottom: 22px;
+}
+.login-mark svg {
+  width: 30px;
+  height: 30px;
+}
+.login-card h1 {
+  font-size: 30px;
+  font-weight: 750;
+  letter-spacing: -1px;
+  margin: 0 0 6px;
+}
+.login-sub {
+  font-size: 14px;
+  color: #636366;
+  margin-bottom: 24px;
+}
+.login-card label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  margin: 16px 0 6px;
+}
+.login-card input {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 48px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: #f2f2f7;
+  padding: 12px;
+  font-size: 16px;
+  color: inherit;
+}
+.login-card input:focus {
+  outline: 2px solid #007aff;
+  outline-offset: 1px;
+}
+.login-password {
+  position: relative;
+}
+.login-password input {
+  padding-right: 76px;
+}
+.login-password button {
+  position: absolute;
+  right: 4px;
+  top: 2px;
+  height: 44px;
+  padding: 0 10px;
+  color: #006bd6;
+  font-size: 13px;
+  background: none;
+  border: 0;
+}
+.login-submit {
+  width: 100%;
+  min-height: 48px;
+  margin-top: 22px;
+  background: #006bd6;
+  color: white;
+  border: 0;
+  border-radius: 10px;
+  font-weight: 600;
+}
+.login-submit:hover {
+  background: #005bb9;
+}
+.login-error {
+  color: #c92b22;
+  font-size: 13px;
+  margin-top: 12px;
+  min-height: 18px;
+}
+.login-footer {
+  color: #636366;
+  font-size: 12px;
+  text-align: center;
+  margin-top: 22px;
+}
+.account-exit {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  width: 100%;
+  padding: 10px 13px;
+  color: #c92b22;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  border-radius: 8px;
+  font-size: 14px;
+}
+.account-exit:hover {
+  background: #c92b2210;
+}
+.account-exit svg {
+  width: 19px;
+  height: 19px;
+}
+.account-info {
+  padding: 14px 13px 4px;
+  font-size: 12px;
+  color: #636366;
+}
+.theme-dark #loginScreen {
+  background: #171719;
+  color: #f3f3f7;
+}
+.theme-dark .login-card {
+  background: #222225;
+}
+.theme-dark .login-sub,
+.theme-dark .login-footer,
+.theme-dark .account-info {
+  color: #b8b8c1;
+}
+.theme-dark .login-mark {
+  background: #243d60;
+  color: #80b7ff;
+}
+.theme-dark .login-error,
+.theme-dark .account-exit {
+  color: #ff8585;
+}
+.theme-dark .login-password button {
+  color: #80b7ff;
+}
+@media (max-width: 480px) {
+  #loginScreen {
+    padding: 20px;
+  }
+  .login-card {
+    padding: 26px 22px;
+  }
+}
+@media print {
+  #loginScreen {
+    display: none !important;
+  }
+}

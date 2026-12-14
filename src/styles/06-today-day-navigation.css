@@ -1,0 +1,151 @@
+/* Hoje: navegação entre dias (setas + seletor). */
+#app .day-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin: 0 0 18px;
+}
+#app .day-heading h2 {
+  margin: 0;
+  line-height: 1.2;
+}
+#app .day-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  padding: 3px;
+  margin: 0;
+  background: #fff;
+  border: 1px solid #e5e5ea;
+  border-radius: 11px;
+  flex: 0 0 auto;
+  max-width: 100%;
+  box-shadow: none;
+}
+#app .day-controls .day-arrow {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 40px;
+  min-height: 40px;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0;
+  background: transparent;
+  color: #007aff;
+  border-radius: 7px;
+  flex: 0 0 38px;
+}
+#app .day-arrow svg {
+  width: 19px;
+  height: 19px;
+}
+#app .day-arrow:not(:disabled):hover {
+  background: #007aff0d;
+}
+#app .day-arrow:disabled {
+  color: #8e8e93;
+  opacity: 0.35;
+}
+#app .day-picker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  gap: 9px;
+  height: 34px;
+  padding: 0 13px;
+  border-inline: 1px solid #e5e5ea;
+  color: #1c1c1e;
+  border-radius: 0;
+}
+#app .day-picker:hover {
+  background: #f5f5f7;
+}
+#app .day-calendar {
+  width: 17px;
+  height: 17px;
+  color: #8e8e93;
+  flex: none;
+}
+#app .day-caption {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  white-space: nowrap;
+  font-size: 14px;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+#app .day-caption strong {
+  font-weight: 600;
+}
+#app .day-caption small {
+  font-size: 12px;
+  color: #8e8e93;
+}
+#app .day-chevron {
+  width: 13px;
+  height: 13px;
+  color: #8e8e93;
+  flex: none;
+}
+#app .day-picker .day-select {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding: 0;
+  margin: 0;
+  appearance: none;
+}
+#app .day-picker:focus-within,
+#app .day-arrow:focus-visible {
+  outline: 2px solid #007aff;
+  outline-offset: 2px;
+}
+.theme-dark #app .day-controls {
+  background: #222225;
+  border-color: #38383c;
+}
+.theme-dark #app .day-picker {
+  color: #f3f3f7;
+  border-color: #38383c;
+}
+.theme-dark #app .day-picker:hover {
+  background: #303034;
+}
+.theme-dark #app .day-arrow {
+  color: #80b7ff;
+}
+@media (max-width: 600px) {
+  #app .day-heading {
+    gap: 12px;
+    align-items: flex-start;
+  }
+  #app .day-heading h2 {
+    font-size: 23px;
+  }
+  #app .day-controls {
+    max-width: 100%;
+  }
+  #app .day-arrow {
+    height: 44px !important;
+    min-height: 44px !important;
+    width: 44px !important;
+    flex-basis: 44px !important;
+  }
+  #app .day-picker {
+    height: 38px;
+  }
+}
+@media print {
+  #app .day-controls {
+    display: none !important;
+  }
+}

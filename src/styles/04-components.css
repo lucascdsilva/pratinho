@@ -1,0 +1,135 @@
+/* Componentes compartilhados: toast, seletor de tema, estados do Alpine. */
+[x-cloak] {
+  display: none !important;
+}
+.theme-picker {
+  display: flex;
+  gap: 4px;
+  padding: 8px 12px;
+}
+.theme-picker button {
+  flex: 1;
+  min-height: 40px;
+  font-size: 12px;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--ink);
+}
+.theme-picker button[aria-pressed="true"] {
+  background: #dceaff;
+  color: #005bbc;
+}
+.toast5 {
+  position: fixed;
+  bottom: 90px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 100;
+  background: #252529;
+  color: white;
+  padding: 12px 18px;
+  border-radius: 10px;
+  max-width: 90vw;
+  font-size: 14px;
+  box-shadow: 0 6px 24px #0003;
+}
+.fav-btn {
+  color: #007aff;
+  background: transparent;
+  border: 0;
+  min-height: 44px;
+  padding: 6px 10px;
+}
+.fav-active {
+  color: #b77900;
+}
+.recipe-tools label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+.theme-dark {
+  color-scheme: dark;
+  --surface: #111113;
+  --ink: #f3f3f7;
+  --line: #38383c;
+  --primary: #69aaff;
+}
+.theme-dark body,
+.theme-dark .drawer,
+.theme-dark .appbar,
+.theme-dark .bottom-nav {
+  background: #171719 !important;
+  color: #f3f3f7 !important;
+  border-color: #38383c !important;
+}
+.theme-dark #app article,
+.theme-dark .stat-tile,
+.theme-dark .overflow-x-auto,
+.theme-dark dialog,
+.theme-dark #app table tr,
+.theme-dark #app table th,
+.theme-dark #app table td {
+  background: #222225 !important;
+  color: #f3f3f7 !important;
+  border-color: #38383c !important;
+}
+.theme-dark input:not([type="checkbox"]),
+.theme-dark select,
+.theme-dark textarea,
+.theme-dark .day-select {
+  background: #2c2c30 !important;
+  color: #f3f3f7 !important;
+  border-color: #47474d !important;
+}
+.theme-dark .nav-item,
+.theme-dark .drawer-brand strong,
+.theme-dark .ios-secondary,
+.theme-dark .meal-link,
+.theme-dark .icon-btn,
+.theme-dark .fav-btn {
+  color: #80b7ff !important;
+}
+.theme-dark .nav-item.active,
+.theme-dark .theme-picker button[aria-pressed="true"] {
+  background: #243d60 !important;
+}
+.theme-dark small,
+.theme-dark .meal-label,
+.theme-dark .meal-time,
+.theme-dark .section-note,
+.theme-dark .stat-tile span,
+.theme-dark .drawer p,
+.theme-dark .desktop-context,
+.theme-dark .recipe-count {
+  color: #b8b8c1 !important;
+}
+.theme-dark .ios-primary {
+  background: #0069dc !important;
+  color: white !important;
+}
+.theme-dark #status {
+  background: #333 !important;
+  color: white !important;
+}
+.theme-dark .brand-mark {
+  background: transparent !important;
+  color: #80b7ff !important;
+}
+@media (min-width: 1024px) {
+  .toast5 {
+    bottom: 28px;
+    left: calc(50% + 124px);
+  }
+}
+@media print {
+  .toast5,
+  .theme-picker {
+    display: none !important;
+  }
+  .theme-dark #app * {
+    color: black !important;
+    background: white !important;
+  }
+}

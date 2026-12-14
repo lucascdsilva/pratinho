@@ -1,0 +1,416 @@
+/* Layout desktop (>=1024px), cards de refeição e ajustes responsivos. */
+:root {
+  --side: 248px;
+  --accent: #007aff;
+}
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif !important;
+}
+.desktop-only {
+  display: none;
+}
+.meal-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.meal-time {
+  color: #636366;
+  font-size: 12px;
+  font-weight: 500;
+}
+.meal-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.meal-title {
+  overflow-wrap: anywhere;
+}
+.recipe-tools {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.recipe-tools input[type="search"] {
+  flex: 1;
+  min-width: 160px;
+  margin: 0;
+}
+.recipe-tools select {
+  max-width: 100%;
+}
+.recipe-count {
+  font-size: 13px;
+  color: #636366;
+  margin: 0 0 12px;
+}
+.day-controls {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.day-controls button {
+  color: #007aff;
+  background: transparent;
+  border: 0;
+  width: 36px;
+  font-size: 23px;
+}
+.day-controls button:disabled {
+  opacity: 0.25;
+  cursor: default;
+}
+.ios-primary {
+  background: #006bd6;
+}
+.ios-primary:hover {
+  background: #005bb9;
+}
+.ios-secondary:hover {
+  background: #007aff0c;
+}
+.nav-item:hover:not(.active) {
+  background: #e5e5ea;
+}
+.nav-item:focus-visible {
+  outline-offset: -2px;
+}
+#app .ios-panel {
+  min-width: 0;
+}
+dialog {
+  width: min(94vw, 620px) !important;
+  max-width: 620px !important;
+  margin: auto;
+}
+dialog label {
+  display: block;
+}
+dialog h2 {
+  letter-spacing: -0.5px;
+}
+dialog .ios-field {
+  border: 1px solid transparent !important;
+}
+dialog .ios-field:focus {
+  border-color: #007aff !important;
+}
+#app table button {
+  overflow-wrap: anywhere;
+}
+.section-note {
+  color: #636366;
+  font-size: 14px;
+}
+.shopping-progress {
+  margin-bottom: 16px;
+  padding: 14px 16px;
+  background: #fff;
+  border-radius: 12px;
+}
+.shopping-progress progress {
+  display: block;
+  width: 100%;
+  height: 8px;
+  margin-top: 8px;
+  accent-color: #007aff;
+}
+.shop-category {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #636366;
+  padding: 16px 0 4px;
+}
+.shop-row:has(input:checked) .shop-name {
+  text-decoration: line-through;
+  color: #8e8e93;
+}
+.recipe-card h3 {
+  line-height: 1.35;
+}
+.recipe-card {
+  display: flex;
+  flex-direction: column;
+}
+.recipe-card .meal-actions {
+  margin-top: auto;
+  flex-wrap: wrap;
+}
+.recipe-card .ios-secondary[onclick^="removeRecipe"] {
+  margin-left: auto;
+}
+.recipe-card .meal-actions button {
+  font-size: 14px !important;
+  padding: 7px 9px !important;
+}
+@media (min-width: 1024px) {
+  .desktop-only {
+    display: block;
+  }
+  .drawer {
+    width: var(--side);
+    background: #f5f5f7;
+    border-right: 1px solid #dedee4;
+    padding: 22px 14px;
+    display: flex;
+    flex-direction: column;
+  }
+  .drawer-brand {
+    padding: 10px 12px 29px;
+  }
+  .drawer-brand strong {
+    font-size: 25px;
+  }
+  .drawer-brand small {
+    font-size: 12px;
+  }
+  .drawer nav {
+    display: grid;
+    gap: 5px;
+  }
+  .nav-item {
+    font-size: 14px;
+    min-height: 43px;
+    padding: 10px 13px;
+    gap: 12px;
+    border-radius: 8px;
+  }
+  .nav-item svg {
+    width: 19px;
+    height: 19px;
+  }
+  .drawer p {
+    margin-top: auto !important;
+    padding: 20px 12px !important;
+    border-top: 1px solid #dedee4;
+  }
+  .appbar {
+    margin-left: var(--side);
+    height: 65px;
+    padding: 0 32px;
+    background: #ffffffed;
+    border-color: #e5e5ea;
+  }
+  .appbar h1 {
+    font-size: 17px;
+    letter-spacing: 0;
+  }
+  .appbar small {
+    font-size: 12px;
+  }
+  .brand-mark {
+    font-size: 25px;
+  }
+  .desktop-context {
+    margin-left: auto;
+    color: #636366;
+    font-size: 12px;
+  }
+  .brand-mark {
+    margin-left: 12px;
+  }
+  .bottom-nav {
+    display: none;
+  }
+  main {
+    margin-left: var(--side) !important;
+    max-width: none !important;
+    padding: 32px clamp(24px, 3vw, 56px) 48px !important;
+  }
+  #app,
+  #status {
+    max-width: 1440px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  #app h2 {
+    font-size: 32px;
+    letter-spacing: -1.1px;
+  }
+  #app .ios-panel {
+    padding: 22px 24px;
+    border-radius: 13px;
+  }
+  #app .meal-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  #app .meal-grid article {
+    display: flex;
+    flex-direction: column;
+    min-height: 180px;
+  }
+  #app .meal-grid .meal-title {
+    font-size: 21px;
+    margin: 12px 0 18px;
+  }
+  #app .meal-grid .meal-actions {
+    margin-top: auto;
+  }
+  .meal-label {
+    font-size: 13px;
+  }
+  .desktop-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin: 0 0 26px;
+  }
+  .stat-tile {
+    background: white;
+    border-radius: 12px;
+    padding: 18px 22px;
+  }
+  .stat-tile strong {
+    display: block;
+    font-size: 29px;
+    letter-spacing: -1px;
+    line-height: 1.2;
+  }
+  .stat-tile span {
+    font-size: 13px;
+    color: #636366;
+  }
+  .section-note {
+    max-width: 760px;
+  }
+  #app .overflow-x-auto {
+    background: white;
+    border-radius: 12px;
+    overflow: auto !important;
+  }
+  #app table {
+    table-layout: fixed;
+    border-collapse: separate;
+    border-spacing: 0;
+    min-width: 680px;
+  }
+  #app table thead th {
+    background: #f9f9fb;
+    color: #636366;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 15px 12px;
+    border-bottom: 1px solid #e5e5ea;
+  }
+  #app table th:first-child {
+    width: 54px;
+    text-align: center;
+  }
+  #app table tbody th {
+    padding: 18px 8px;
+    color: #636366;
+    font-size: 14px;
+    font-weight: 500;
+  }
+  #app table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid #ededf0;
+  }
+  #app table tbody tr:hover {
+    background: #edf4ff !important;
+  }
+  #app table td .meal-link {
+    font-size: 14px;
+    line-height: 1.4;
+    min-height: 36px;
+  }
+  #app table td .ios-secondary {
+    font-size: 12px;
+    min-height: 30px;
+    padding: 4px 0 !important;
+  }
+  #recipeList {
+    grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
+    gap: 16px;
+  }
+  #recipeList .recipe-card {
+    min-height: 150px;
+    padding: 18px;
+  }
+  #app .shop-panel {
+    max-width: 1000px;
+  }
+  #app .reading-panel {
+    max-width: 850px;
+  }
+  #app .shop-row {
+    padding: 10px 0;
+  }
+  #app .shop-row small {
+    display: block;
+  }
+  #app .recipe-tools input[type="search"] {
+    max-width: 500px;
+    background: white;
+  }
+  #app .recipe-tools select {
+    background: white;
+  }
+  .day-select {
+    background: white !important;
+  }
+  .desktop-stats .stat-tile:last-child {
+    color: #006bd6;
+  }
+}
+@media (min-width: 1600px) {
+  #app .meal-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  #app .meal-grid article {
+    min-height: 220px;
+  }
+}
+@media (max-width: 600px) {
+  .day-controls {
+    margin-left: auto;
+  }
+  .recipe-tools {
+    gap: 8px;
+  }
+  .recipe-tools input[type="search"] {
+    flex-basis: 100%;
+  }
+  .recipe-tools select {
+    width: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
+@media print {
+  .desktop-only,
+  .day-controls,
+  .recipe-tools,
+  .shopping-progress {
+    display: none !important;
+  }
+  #app {
+    max-width: none !important;
+  }
+  #app table {
+    min-width: 0 !important;
+    table-layout: auto !important;
+  }
+  #app table th:first-child {
+    width: auto;
+  }
+  #app table td,
+  #app table th {
+    padding: 4px !important;
+  }
+  #app .overflow-x-auto {
+    overflow: visible !important;
+  }
+  #app .ios-panel {
+    padding: 10px !important;
+  }
+}

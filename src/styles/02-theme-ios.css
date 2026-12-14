@@ -1,0 +1,279 @@
+/* Tema visual estilo iOS (sobrescreve a base). */
+:root {
+  --primary: #007aff;
+  --surface: #f2f2f7;
+  --ink: #1c1c1e;
+  --line: #e5e5ea;
+  color-scheme: light;
+}
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif !important;
+  line-height: 1.45;
+}
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid #007aff;
+  outline-offset: 2px;
+}
+button {
+  min-height: 44px;
+}
+button:active {
+  opacity: 0.65;
+}
+.appbar {
+  background: rgba(249, 249, 252, 0.94);
+  backdrop-filter: blur(20px);
+  padding: 10px 16px;
+  gap: 10px;
+  border-bottom: 1px solid #d1d1d680;
+}
+.appbar h1 {
+  font-size: 20px;
+  letter-spacing: -0.5px;
+}
+.appbar small {
+  color: #636366;
+  font-size: 11px;
+}
+.icon-btn {
+  background: transparent;
+  color: #007aff;
+  border-radius: 10px;
+  width: 44px;
+  height: 44px;
+}
+.brand-mark {
+  background: transparent;
+  color: #007aff;
+  font-size: 30px;
+  padding: 0 7px;
+}
+.drawer {
+  background: #f2f2f7;
+  border-radius: 0 14px 14px 0;
+}
+.drawer-brand strong {
+  color: #1c1c1e;
+  letter-spacing: -1px;
+}
+.drawer-brand small,
+.drawer p {
+  color: #636366 !important;
+}
+.nav-item {
+  border-radius: 10px;
+  color: #3a3a3c;
+  min-height: 48px;
+  font-weight: 500;
+}
+.nav-item.active {
+  background: #e1ecff;
+  color: #0063d1;
+}
+.bottom-nav {
+  background: rgba(249, 249, 252, 0.96);
+  backdrop-filter: blur(20px);
+  border-top: 1px solid #d1d1d6;
+  padding: 5px 4px calc(5px + env(safe-area-inset-bottom, 0px));
+}
+.bottom-nav .nav-item {
+  font-size: 10px;
+  min-height: 48px;
+  gap: 1px;
+  color: #636366;
+}
+.bottom-nav .nav-item.active {
+  color: #007aff;
+}
+.bottom-nav .nav-item.active svg,
+.bottom-nav .nav-item:not(.active) svg {
+  background: none;
+  border-radius: 0;
+  width: 24px;
+  height: 27px;
+  padding: 1px 0;
+}
+.scrim {
+  background: #0005;
+}
+main {
+  padding: 16px 16px 90px !important;
+}
+#status {
+  background: #fff0;
+  color: #636366;
+  padding: 0 2px;
+  font-size: 12px;
+  margin-bottom: 12px;
+}
+#status.quiet {
+  display: none;
+}
+#app h2 {
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.9px;
+  line-height: 1.15;
+}
+#app .ios-panel {
+  background: white;
+  border: 0;
+  border-radius: 13px;
+  box-shadow: none;
+  padding: 14px 16px;
+}
+#app article button,
+dialog button,
+.ios-primary,
+.ios-secondary {
+  border: 0 !important;
+  border-radius: 8px !important;
+  padding: 8px 12px !important;
+  margin: 0 6px 0 0;
+  font-size: 15px;
+  font-weight: 500;
+  min-height: 44px;
+  line-height: 1.25;
+}
+.ios-primary {
+  background: #007aff;
+  color: white;
+}
+.ios-secondary {
+  background: transparent;
+  color: #006bd6;
+}
+.ios-secondary[onclick^="removeRecipe"] {
+  color: #c92b22;
+}
+.meal-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #636366;
+  text-transform: none;
+  letter-spacing: 0.1px;
+}
+.meal-title {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.3;
+  margin: 5px 0 8px;
+  letter-spacing: -0.3px;
+}
+.day-select,
+.ios-field,
+#app select {
+  border: 0 !important;
+  background: #e5e5ea;
+  color: #1c1c1e;
+  border-radius: 9px;
+  padding: 8px 12px;
+  min-height: 44px;
+}
+.ios-field {
+  width: 100%;
+  margin: 5px 0 13px;
+  background: #f2f2f7;
+}
+.ios-table-head {
+  background: #e5e5ea;
+  color: #1c1c1e;
+}
+.meal-link {
+  color: #1c1c1e;
+  text-decoration: none;
+  font-weight: 500;
+}
+.text-teal-700,
+.text-teal-800,
+.text-teal-900 {
+  color: #006bd6 !important;
+}
+dialog {
+  background: #fff;
+  border-radius: 14px !important;
+  color: #1c1c1e;
+  padding: 20px !important;
+  box-shadow: 0 12px 50px #0002;
+}
+dialog::backdrop {
+  background: #0005;
+}
+#app label.border-b {
+  border-color: #e5e5ea;
+}
+input[type="checkbox"] {
+  accent-color: #007aff;
+}
+#app input[type="checkbox"] {
+  width: 22px;
+  height: 22px;
+}
+#app .overflow-x-auto {
+  background: transparent;
+}
+@media (max-width: 767px) {
+  #app table tr {
+    border: 0;
+    border-radius: 12px;
+    padding: 10px 14px;
+  }
+  #app table tbody th {
+    color: #1c1c1e;
+    border-color: #e5e5ea;
+  }
+  #app table td {
+    border-color: #e5e5ea;
+    padding: 6px 0;
+  }
+  #app table td:before {
+    color: #636366;
+    font-weight: 500;
+    text-transform: none;
+  }
+  #app table td .no-print button {
+    background: none !important;
+    color: #007aff;
+    border: 0;
+    border-radius: 8px !important;
+    padding: 8px !important;
+  }
+  #app .meal-link {
+    text-align: left;
+  }
+  #app h2 {
+    flex: 1 1 auto;
+  }
+  #app .day-select {
+    flex-shrink: 0;
+  }
+}
+@media (min-width: 1024px) {
+  main {
+    padding: 26px 36px !important;
+  }
+  .drawer {
+    border-radius: 0;
+  }
+}
+@media print {
+  #app .ios-panel {
+    break-inside: avoid;
+  }
+  #app table tr {
+    border: 0;
+  }
+  #app table td button {
+    color: black !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+  }
+  main {
+    padding: 0 !important;
+  }
+  body {
+    background: white !important;
+  }
+}

@@ -1,0 +1,430 @@
+/* Cardápio de 30 dias e ações das refeições. */
+.cardapio-page {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.cardapio-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 14px;
+  align-items: flex-start;
+}
+.cardapio-top p {
+  color: #636366;
+  margin-top: 6px;
+}
+.cardapio-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.cardapio-print {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 14px;
+  background: #007aff;
+  color: #fff;
+  font-weight: 600;
+}
+.cardapio-print:hover {
+  background: #0063d1;
+}
+.cardapio-jump {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  border: 1px solid #e5e5ea;
+  background: #fff;
+  border-radius: 14px;
+  padding: 0 14px;
+  min-width: 168px;
+  color: #111827;
+}
+.cardapio-jump svg {
+  width: 18px;
+  height: 18px;
+  color: #8e8e93;
+  flex: 0 0 auto;
+}
+.cardapio-jump span {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+  margin-left: 10px;
+  margin-right: 24px;
+}
+.cardapio-jump strong {
+  font-size: 14px;
+  font-weight: 600;
+}
+.cardapio-jump small {
+  font-size: 11px;
+  color: #8e8e93;
+}
+.cardapio-jump select {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.cardapio-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.cardapio-stat {
+  background: #fff;
+  border: 1px solid #ececf1;
+  border-radius: 16px;
+  padding: 16px 18px;
+}
+.cardapio-stat span {
+  display: block;
+  font-size: 12px;
+  color: #8e8e93;
+  margin-bottom: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.cardapio-stat strong {
+  display: block;
+  font-size: 24px;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+.cardapio-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.menu-day-card {
+  background: #fff;
+  border: 1px solid #ececf1;
+  border-radius: 20px;
+  padding: 18px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+}
+.menu-day-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.menu-day-head strong {
+  font-size: 22px;
+  letter-spacing: -0.03em;
+  display: block;
+}
+.menu-day-head small {
+  display: block;
+  color: #8e8e93;
+  margin-top: 3px;
+}
+.menu-day-open {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: #f2f2f7;
+  color: #007aff;
+  font-weight: 700;
+}
+.menu-slot-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.menu-slot {
+  background: #f8f8fb;
+  border: 1px solid #ececf1;
+  border-radius: 16px;
+  padding: 14px 14px 12px;
+  display: flex;
+  flex-direction: column;
+  min-height: 152px;
+}
+.menu-slot-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.menu-slot-label {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #007aff;
+}
+.menu-slot-time {
+  font-size: 12px;
+  color: #8e8e93;
+}
+.menu-slot-title {
+  font-size: 16px;
+  line-height: 1.35;
+  font-weight: 600;
+  color: #111827;
+  overflow-wrap: anywhere;
+  margin-bottom: 14px;
+}
+.menu-slot-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-top: auto;
+}
+.menu-slot-actions button {
+  min-height: 32px;
+  padding: 0 12px !important;
+  border-radius: 999px !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  box-shadow: none !important;
+}
+.menu-slot-actions .ios-primary {
+  background: #eef5ff !important;
+  color: #007aff !important;
+  border: 1px solid #d9e7ff !important;
+}
+.menu-slot-actions .ios-primary:hover {
+  background: #e2efff !important;
+}
+.menu-slot-actions .ios-secondary {
+  background: transparent !important;
+  color: #6b7280 !important;
+  border: 1px solid transparent !important;
+  padding: 0 8px !important;
+}
+.menu-slot-actions .ios-secondary:hover {
+  background: #f2f2f7 !important;
+  color: #374151 !important;
+}
+.menu-day-open {
+  background: #f2f2f7 !important;
+  color: #007aff !important;
+  border: 1px solid #e5e5ea;
+}
+.menu-day-open:hover {
+  background: #e9f2ff !important;
+}
+.cardapio-print {
+  border-radius: 999px !important;
+}
+.cardapio-jump {
+  border-radius: 999px !important;
+}
+.theme-dark .menu-slot-actions .ios-primary {
+  background: #243d60 !important;
+  color: #a8ceff !important;
+  border-color: #3a5374 !important;
+}
+.theme-dark .menu-slot-actions .ios-secondary {
+  color: #c7c7cc !important;
+}
+.theme-dark .menu-slot-actions .ios-secondary:hover {
+  background: #2f2f34 !important;
+  color: #f3f3f7 !important;
+}
+.theme-dark .menu-day-open {
+  background: #2a2a2f !important;
+  border-color: #38383c !important;
+  color: #80b7ff !important;
+}
+.theme-dark .cardapio-jump,
+.theme-dark .cardapio-stat,
+.theme-dark .menu-day-card,
+.theme-dark .menu-slot {
+  background: #222225 !important;
+  color: #f3f3f7 !important;
+  border-color: #38383c !important;
+}
+.theme-dark .menu-slot {
+  background: #2a2a2f !important;
+}
+.theme-dark .menu-slot-title,
+.theme-dark .menu-day-head strong,
+.theme-dark .cardapio-jump {
+  color: #f3f3f7 !important;
+}
+.theme-dark .cardapio-top p,
+.theme-dark .cardapio-stat span,
+.theme-dark .cardapio-jump small,
+.theme-dark .menu-day-head small,
+.theme-dark .menu-slot-time {
+  color: #b8b8c1 !important;
+}
+.theme-dark .menu-day-open {
+  background: #243d60 !important;
+  color: #a8ceff !important;
+}
+.theme-dark .menu-slot-actions .ios-secondary {
+  border-color: #3a5374 !important;
+  color: #a8ceff !important;
+}
+.theme-dark .cardapio-print {
+  background: #0a84ff !important;
+}
+.theme-dark .cardapio-jump svg,
+.theme-dark .menu-slot-label {
+  color: #80b7ff !important;
+}
+.theme-dark .cardapio-stat strong {
+  color: #fff !important;
+}
+@media (max-width: 1100px) {
+  .cardapio-grid {
+    grid-template-columns: 1fr;
+  }
+  .cardapio-stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 760px) {
+  .cardapio-top {
+    align-items: stretch;
+  }
+  .cardapio-actions {
+    width: 100%;
+  }
+  .cardapio-print,
+  .cardapio-jump {
+    flex: 1;
+  }
+  .cardapio-stats {
+    grid-template-columns: 1fr;
+  }
+  .menu-slot-grid {
+    grid-template-columns: 1fr;
+  }
+  .menu-day-card {
+    padding: 16px;
+  }
+  .menu-day-head strong {
+    font-size: 20px;
+  }
+}
+@media print {
+  .cardapio-actions,
+  .menu-slot-actions,
+  .menu-day-open {
+    display: none !important;
+  }
+  .cardapio-page {
+    gap: 10px;
+  }
+  .cardapio-stats {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .cardapio-grid {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .menu-day-card {
+    box-shadow: none;
+    border: 1px solid #ddd;
+    border-radius: 12px;
+    padding: 10px;
+  }
+  .menu-slot-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .menu-slot {
+    min-height: auto;
+    border: 1px solid #e5e5ea;
+    padding: 8px;
+    background: #fff !important;
+  }
+}
+#app .menu-slot-actions {
+  gap: 8px;
+  flex-wrap: wrap;
+}
+#app .menu-slot-actions button {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px !important;
+  height: auto !important;
+  padding: 8px 10px !important;
+  border: 0 !important;
+  border-radius: 7px !important;
+  box-shadow: none !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  margin: 0 !important;
+  line-height: 1.25 !important;
+  background: transparent !important;
+  color: #3a3a3c !important;
+}
+#app .menu-slot-actions button:hover {
+  background: #e5e5ea !important;
+  color: #1c1c1e !important;
+}
+#app .menu-slot-actions button:focus-visible,
+#app .menu-day-open:focus-visible {
+  outline: 2px solid #636366;
+  outline-offset: 2px;
+}
+#app .menu-slot-actions svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+#app .menu-day-open {
+  background: transparent !important;
+  color: #636366 !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  border-radius: 7px !important;
+  padding: 0 !important;
+  min-height: 36px !important;
+  height: 36px !important;
+  width: 36px !important;
+}
+#app .menu-day-open:hover {
+  background: #e5e5ea !important;
+}
+#app .cardapio-print {
+  background: #343437 !important;
+  color: #fff !important;
+  border: 0 !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+}
+#app .cardapio-print:hover {
+  background: #1c1c1e !important;
+}
+.theme-dark #app .menu-slot-actions button,
+.theme-dark #app .menu-day-open {
+  color: #d1d1d6 !important;
+  background: transparent !important;
+}
+.theme-dark #app .menu-slot-actions button:hover,
+.theme-dark #app .menu-day-open:hover {
+  background: #3a3a3c !important;
+  color: #fff !important;
+}
+.theme-dark #app .cardapio-print {
+  background: #e5e5ea !important;
+  color: #1c1c1e !important;
+}
+@media (pointer: coarse) {
+  #app .menu-slot-actions button,
+  #app .menu-day-open {
+    min-height: 44px !important;
+  }
+}

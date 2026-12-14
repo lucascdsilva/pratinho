@@ -1,0 +1,248 @@
+/* Modal de detalhe da receita. */
+#modal.recipe-detail-modal {
+  --rd-bg: #fff;
+  --rd-text: #1c1c1e;
+  --rd-muted: #68686f;
+  --rd-line: #e8e8ed;
+  --rd-soft: #f5f5f7;
+  --rd-hover: #e9e9ee;
+  width: min(92vw, 680px) !important;
+  max-width: 680px !important;
+  max-height: 88dvh !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 18px !important;
+  background: var(--rd-bg) !important;
+  color: var(--rd-text) !important;
+  box-shadow: 0 24px 80px #0003 !important;
+  overflow: auto !important;
+  overscroll-behavior: contain;
+  text-align: left;
+}
+#modal.recipe-detail-modal::backdrop {
+  background: rgba(20, 20, 25, 0.42);
+  backdrop-filter: blur(3px);
+}
+#modal .rd-shell {
+  min-width: 0;
+}
+#modal .rd-header {
+  position: relative;
+  padding: 28px 32px 22px;
+  border-bottom: 1px solid var(--rd-line);
+}
+#modal .rd-kicker {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--rd-muted);
+  font-size: 13px;
+  font-weight: 600;
+  padding-right: 42px;
+}
+#modal .rd-kicker svg {
+  width: 18px;
+  height: 18px;
+}
+#modal .rd-header h2 {
+  font-size: clamp(23px, 3vw, 30px) !important;
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+  font-weight: 700;
+  margin: 12px 36px 8px 0;
+  overflow-wrap: anywhere;
+}
+#modal .rd-meta {
+  font-size: 13px;
+  color: var(--rd-muted);
+  line-height: 1.5;
+}
+#modal .rd-meta span {
+  padding: 0 4px;
+}
+#modal .rd-close {
+  position: absolute;
+  right: 18px;
+  top: 18px;
+  display: grid;
+  place-items: center;
+  width: 44px !important;
+  height: 44px !important;
+  min-height: 44px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  background: transparent !important;
+  color: var(--rd-muted) !important;
+}
+#modal .rd-close svg {
+  width: 19px;
+  height: 19px;
+}
+#modal .rd-close:hover {
+  background: var(--rd-soft) !important;
+}
+#modal .rd-content {
+  padding: 22px 32px 26px;
+  display: grid;
+  gap: 25px;
+}
+#modal .rd-section-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+#modal .rd-section-heading h3 {
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+#modal .rd-section-heading span {
+  font-size: 12px;
+  color: var(--rd-muted);
+}
+#modal .rd-ingredients {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  background: var(--rd-soft);
+  border-radius: 11px;
+  padding-inline: 14px;
+}
+#modal .rd-ingredients li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 0;
+  font-size: 14px;
+  line-height: 1.45;
+}
+#modal .rd-ingredients li + li {
+  border-top: 1px solid var(--rd-line);
+}
+#modal .rd-ingredients strong {
+  font-weight: 600;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  color: var(--rd-muted);
+}
+#modal .rd-steps {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 14px;
+}
+#modal .rd-steps li {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+#modal .rd-step-number {
+  display: grid;
+  place-items: center;
+  flex: 0 0 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: var(--rd-soft);
+  color: var(--rd-muted);
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+#modal .rd-steps p {
+  font-size: 15px;
+  line-height: 1.65;
+  margin: 2px 0 0;
+  overflow-wrap: anywhere;
+}
+#modal .rd-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 14px;
+  background: var(--rd-soft);
+  border-radius: 10px;
+  color: var(--rd-muted);
+}
+#modal .rd-note svg {
+  width: 19px;
+  height: 19px;
+  flex: none;
+  margin-top: 2px;
+}
+#modal .rd-note strong {
+  font-size: 13px;
+  color: var(--rd-text);
+  font-weight: 600;
+}
+#modal .rd-note p {
+  font-size: 13px;
+  line-height: 1.55;
+  margin-top: 4px;
+}
+#modal .rd-footer {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  justify-content: flex-end;
+  padding: 12px 32px;
+  background: var(--rd-bg);
+  border-top: 1px solid var(--rd-line);
+}
+#modal .rd-footer button {
+  border: 0 !important;
+  box-shadow: none !important;
+  border-radius: 8px !important;
+  background: var(--rd-soft) !important;
+  color: var(--rd-text) !important;
+  min-height: 44px !important;
+  padding: 0 22px !important;
+  font-size: 14px !important;
+  font-weight: 600;
+}
+#modal .rd-footer button:hover {
+  background: var(--rd-hover) !important;
+}
+#modal .rd-close:focus-visible,
+#modal .rd-footer button:focus-visible {
+  outline: 2px solid #007aff;
+  outline-offset: 2px;
+}
+.theme-dark #modal.recipe-detail-modal {
+  --rd-bg: #222225;
+  --rd-text: #f3f3f7;
+  --rd-muted: #b8b8c1;
+  --rd-line: #3a3a3f;
+  --rd-soft: #2e2e33;
+  --rd-hover: #404047;
+}
+@media (max-width: 600px) {
+  #modal.recipe-detail-modal {
+    width: 100% !important;
+    max-width: 100% !important;
+    max-height: 90dvh !important;
+    margin: auto 0 0 !important;
+    border-radius: 20px 20px 0 0 !important;
+  }
+  #modal .rd-header {
+    padding: 24px 20px 18px;
+  }
+  #modal .rd-content {
+    padding: 20px;
+    gap: 22px;
+  }
+  #modal .rd-footer {
+    padding: 12px 20px max(12px, env(safe-area-inset-bottom));
+  }
+  #modal .rd-footer button {
+    width: 100%;
+  }
+  #modal .rd-close {
+    right: 10px;
+    top: 12px;
+  }
+}

@@ -1,0 +1,61 @@
+/* Hoje: botões de ação dos cards de refeição. */
+#app .meal-grid .meal-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-top: 10px;
+  border-top: 1px solid #ebebef;
+}
+#app .meal-grid .today-recipe-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 10px !important;
+  margin: 0 !important;
+  background: transparent !important;
+  color: #343438 !important;
+  border: 0 !important;
+  border-radius: 7px !important;
+  box-shadow: none !important;
+  font-size: 14px !important;
+  font-weight: 500;
+  white-space: nowrap;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
+  cursor: pointer;
+}
+#app .meal-grid .today-recipe-action svg {
+  width: 17px;
+  height: 17px;
+  flex: none;
+}
+#app .meal-grid .today-recipe-action:hover {
+  background: #f0f0f3 !important;
+  color: #1c1c1e !important;
+}
+#app .meal-grid .today-recipe-action:focus-visible {
+  outline: 2px solid #007aff;
+  outline-offset: 2px;
+}
+.theme-dark #app .meal-grid .meal-actions {
+  border-color: #38383c;
+}
+.theme-dark #app .meal-grid .today-recipe-action {
+  color: #e2e2e7 !important;
+}
+.theme-dark #app .meal-grid .today-recipe-action:hover {
+  background: #343438 !important;
+  color: white !important;
+}
+@media (max-width: 600px) {
+  #app .meal-grid .meal-actions {
+    gap: 6px;
+  }
+  #app .meal-grid .today-recipe-action {
+    padding: 0 8px !important;
+  }
+}

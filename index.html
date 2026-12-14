@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Pratinho 6.7 · Alimentação infantil</title>
+    <!-- Dependências externas (CDN). -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.13.0/sql-wasm.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.9/dist/cdn.min.js"></script>
+    <!-- Banco inicial (gerado por: npm run seed). -->
+    <script src="src/js/data/seed.js"></script>
+    <!-- Estilos: a ORDEM importa (cascata). Novos estilos vão no fim ou no arquivo da tela. -->
+    <link rel="stylesheet" href="src/styles/01-base.css" />
+    <link rel="stylesheet" href="src/styles/02-theme-ios.css" />
+    <link rel="stylesheet" href="src/styles/03-layout-desktop.css" />
+    <link rel="stylesheet" href="src/styles/04-components.css" />
+    <link rel="stylesheet" href="src/styles/05-recipes-list.css" />
+    <link rel="stylesheet" href="src/styles/06-today-day-navigation.css" />
+    <link rel="stylesheet" href="src/styles/07-recipes-toolbar.css" />
+    <link rel="stylesheet" href="src/styles/08-shopping.css" />
+    <link rel="stylesheet" href="src/styles/09-login.css" />
+    <link rel="stylesheet" href="src/styles/10-sidebar.css" />
+    <link rel="stylesheet" href="src/styles/11-backup.css" />
+    <link rel="stylesheet" href="src/styles/12-cardapio.css" />
+    <link rel="stylesheet" href="src/styles/13-recipe-detail.css" />
+    <link rel="stylesheet" href="src/styles/14-today-actions.css" />
+  </head>
+  <body
+    x-data="pratinhoUI"
+    @pratinho-toast.window="notify($event.detail)"
+    class="bg-stone-100 text-slate-800 auth-locked"
+  >
+    <section id="loginScreen" aria-labelledby="loginTitle">
+      <div class="login-card">
+        <div class="login-mark">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path
+              d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"
+            />
+          </svg>
+        </div>
+        <h1 id="loginTitle">Pratinho</h1>
+        <p class="login-sub">Entre para organizar a alimentação do seu bebê.</p>
+        <form id="loginForm">
+          <label for="loginUser">Usuário</label
+          ><input
+            id="loginUser"
+            name="username"
+            autocomplete="username"
+            autocapitalize="none"
+            spellcheck="false"
+            placeholder="Seu usuário"
+            required
+          /><label for="loginPass">Senha</label>
+          <div class="login-password">
+            <input
+              id="loginPass"
+              name="password"
+              type="password"
+              autocomplete="current-password"
+              placeholder="Sua senha"
+              required
+            /><button type="button" id="loginReveal" aria-controls="loginPass" aria-pressed="false">
+              Mostrar
+            </button>
+          </div>
+          <p id="loginError" class="login-error" role="alert"></p>
+          <button type="submit" class="login-submit">Entrar</button>
+        </form>
+        <p class="login-footer">Alimentação infantil · Boa Vista, RR</p>
+      </div>
+    </section>
+    <div id="appShell" inert>
+      <header class="appbar no-print">
+        <button
+          id="menuToggle"
+          class="icon-btn"
+          aria-label="Abrir menu"
+          aria-expanded="false"
+          onclick="drawer(true)"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+          >
+            <path d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+        <div>
+          <h1 id="screenTitle">Pratinho</h1>
+          <small>Alimentação infantil · 12–23 meses</small>
+        </div>
+        <span class="desktop-context desktop-only">Boa Vista · RR</span
+        ><span class="brand-mark" aria-hidden="true">♡</span>
+      </header>
+      <div id="scrim" class="scrim no-print" hidden onclick="drawer(false)"></div>
+      <aside id="drawer" class="drawer no-print" aria-label="Menu lateral">
+        <div class="drawer-head">
+          <div class="drawer-brand">
+            <span class="side-logo" aria-hidden="true"
+              ><svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path
+                  d="M20.8 8.6c0 4.3-8.8 9.9-8.8 9.9S3.2 12.9 3.2 8.6a4.5 4.5 0 0 1 8.8-1.3 4.5 4.5 0 0 1 8.8 1.3Z"
+                /></svg
+            ></span>
+            <div><strong>Pratinho</strong><small>Alimentação infantil</small></div>
+          </div>
+          <button class="icon-btn side-close" aria-label="Fechar menu" onclick="drawer(false)">
+            ✕
+          </button>
+        </div>
+        <div class="side-scroll"><nav id="nav" aria-label="Menu principal"></nav></div>
+        <div class="side-footer">
+          <div class="side-theme">
+            <span>Aparência</span>
+            <div class="side-theme-control" role="group" aria-label="Aparência">
+              <button
+                type="button"
+                title="Claro"
+                aria-label="Tema claro"
+                :aria-pressed="theme==='light'"
+                @click="setTheme('light')"
+              >
+                ☀</button
+              ><button
+                type="button"
+                title="Escuro"
+                aria-label="Tema escuro"
+                :aria-pressed="theme==='dark'"
+                @click="setTheme('dark')"
+              >
+                ☾</button
+              ><button
+                type="button"
+                title="Automático"
+                aria-label="Tema automático"
+                :aria-pressed="theme==='auto'"
+                @click="setTheme('auto')"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                  <rect x="3" y="4" width="18" height="13" rx="2" />
+                  <path d="M8 21h8m-4-4v4" />
+                </svg>
+              </button>
+            </div>
+          </div>
+          <details class="side-profile">
+            <summary>
+              <span class="side-avatar">A</span
+              ><span class="side-person"><strong>Administrador</strong><small>admin</small></span
+              ><svg
+                class="side-chevron"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+              >
+                <path d="m8 10 4-4 4 4m-8 4 4 4 4-4" />
+              </svg>
+            </summary>
+            <div class="side-profile-menu">
+              <button
+                type="button"
+                class="account-exit"
+                onclick="
+                  this.closest('details').open = false;
+                  logoutPratinho();
+                "
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M10 17l5-5-5-5m5 5H3m10-8h6a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6" /></svg
+                >Sair da conta
+              </button>
+            </div>
+          </details>
+        </div>
+      </aside>
+      <nav id="bottomNav" class="bottom-nav no-print" aria-label="Navegação rápida"></nav>
+      <main class="max-w-6xl mx-auto p-4 md:p-7">
+        <div id="status" role="status" class="text-sm mb-3 text-teal-800">
+          Carregando banco de dados…
+        </div>
+        <div id="app"></div>
+      </main>
+      <div
+        x-cloak
+        x-show="message"
+        x-transition
+        class="toast5 no-print"
+        role="status"
+        x-text="message"
+      ></div>
+      <dialog
+        id="modal"
+        class="rounded-2xl p-5 max-w-xl w-[95%] max-h-[90vh] overflow-auto shadow-xl backdrop:bg-black/50"
+      ></dialog>
+      <input type="file" id="restore" accept=".sqlite,.db" hidden />
+    </div>
+
+    <!-- Scripts clássicos, em ordem de dependência (ver README). -->
+    <script src="src/js/core/state.js"></script>
+    <script src="src/js/core/dom.js"></script>
+    <script src="src/js/core/theme.js"></script>
+    <script src="src/js/data/storage.js"></script>
+    <script src="src/js/data/database.js"></script>
+    <script src="src/js/ui/modal.js"></script>
+    <script src="src/js/ui/navigation.js"></script>
+    <script src="src/js/views/today.js"></script>
+    <script src="src/js/views/menu.js"></script>
+    <script src="src/js/views/recipes.js"></script>
+    <script src="src/js/views/shopping.js"></script>
+    <script src="src/js/views/guidance.js"></script>
+    <script src="src/js/features/backup.js"></script>
+    <script src="src/js/auth/login.js"></script>
+    <script src="src/js/main.js"></script>
+  </body>
+</html>
