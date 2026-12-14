@@ -1,5 +1,13 @@
 // Navegação: menu lateral, barra inferior e roteamento entre telas.
 
+// Rodapé sempre visível: premissa do projeto (100% offline e seguro) e crédito ao criador
+// original. Aparece no rodapé do menu lateral (computador), na barra inferior (celular) e na
+// tela de senha. Os <p data-credit> do index.html são preenchidos aqui; a barra inferior é
+// redesenhada em render().
+const CREDIT_HTML =
+  '<span class="app-premise">100% offline e seguro</span><span class="app-sep"> · </span><span class="app-author">Criado originalmente por <a href="https://github.com/arthur-oliveira-oficial" target="_blank" rel="noopener">Arthur Oliveira</a></span>';
+document.querySelectorAll("[data-credit]").forEach((el) => (el.innerHTML = CREDIT_HTML));
+
 const navIcons = {
   Hoje: '<path d="m3 10 9-7 9 7v10H3z"/><path d="M9 20v-7h6v7"/>',
   Cardápio:
@@ -55,9 +63,9 @@ function render() {
         `<section class="side-group"><h2 class="side-group-label">${label}</h2>${items.map((t) => navItem(t)).join("")}</section>`,
     )
     .join("");
-  $("bottomNav").innerHTML = ["Hoje", "Cardápio", "Receitas", "Compras", "Menu"]
-    .map((t) => navItem(t, true))
-    .join("");
+  $("bottomNav").innerHTML =
+    ["Hoje", "Cardápio", "Receitas", "Compras", "Menu"].map((t) => navItem(t, true)).join("") +
+    `<p class="app-credit nav-credit">${CREDIT_HTML}</p>`;
   let a = $("app");
   if (tab === "Hoje") renderToday(a);
   else if (tab === "Cardápio") renderMenu(a);

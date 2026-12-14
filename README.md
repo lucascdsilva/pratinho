@@ -8,6 +8,19 @@ em um banco SQLite ([sql.js](https://sql.js.org)) salvo no IndexedDB e no localS
 depois da primeira visita). Arquivo único para baixar:
 <https://lucascdsilva.github.io/pratinho/pratinho.html>.
 
+## Premissas
+
+O Pratinho é **100% offline e seguro**. Toda mudança no projeto deve manter as duas coisas:
+
+- **100% offline.** Nada é carregado da internet: sem CDN, sem servidor, sem fontes ou scripts
+  externos, sem analytics. Bibliotecas ficam em `vendor/`, embutidas no build. O app funciona
+  aberto direto do disco (`file://`) e, instalado como PWA, abre sem rede depois da primeira
+  visita. O site no GitHub Pages só entrega os arquivos; não recebe dados.
+- **Seguro.** Os dados ficam só no aparelho, criptografados (AES-GCM) com uma chave protegida pela
+  senha e pelo código de recuperação. Nenhum dado sai do aparelho, exceto nos backups que a pessoa
+  exporta, também criptografados. O app bloqueia sozinho após um tempo sem uso. Detalhes em
+  [Segurança](#segurança).
+
 ## Como rodar
 
 Requer Node.js 18+. Depois de clonar, rode uma vez:

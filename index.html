@@ -30,6 +30,7 @@
     <link rel="stylesheet" href="src/styles/13-recipe-detail.css" />
     <link rel="stylesheet" href="src/styles/14-today-actions.css" />
     <link rel="stylesheet" href="src/styles/15-pwa.css" />
+    <link rel="stylesheet" href="src/styles/16-credits.css" />
     <!-- Tailwind gerado (npm run vendor). Fica por último, como fazia o CDN. -->
     <link rel="stylesheet" href="vendor/tailwind.css" />
   </head>
@@ -58,6 +59,7 @@
         <p id="loginSub" class="login-sub">Carregando…</p>
         <div id="loginBody"></div>
         <p class="login-footer">Alimentação infantil · Boa Vista, RR</p>
+        <p class="app-credit login-credit" data-credit></p>
       </div>
     </section>
     <div id="appShell" inert>
@@ -181,6 +183,7 @@
               </button>
             </div>
           </details>
+          <p class="app-credit side-credit" data-credit></p>
         </div>
       </aside>
       <nav id="bottomNav" class="bottom-nav no-print" aria-label="Navegação rápida"></nav>
