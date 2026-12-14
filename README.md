@@ -198,8 +198,8 @@ DB Browser for SQLite) e rode `npm run seed`.
 
 - Sem a senha e sem o código de recuperação, **não há como abrir os dados**: não existe "esqueci
   a senha" fora do código.
-- A criptografia protege os dados guardados. Com o app desbloqueado, quem estiver no computador
-  vê os dados. Não há bloqueio automático por inatividade.
+- A criptografia protege os dados guardados. Com o app desbloqueado, quem estiver no aparelho
+  vê os dados até o bloqueio automático (padrão: 5 minutos sem uso).
 - Arquivos `.sqlite` gravados na pasta externa por versões anteriores continuam sem
   criptografia. A tela de Backup avisa quando eles existem e oferece um botão para apagá-los.
   Exportações `.sqlite` baixadas antes da criptografia também precisam ser apagadas à mão.
@@ -208,3 +208,9 @@ DB Browser for SQLite) e rode `npm run seed`.
   consolidado.
 
 Melhorias planejadas: veja o [BACKLOG.md](BACKLOG.md).
+
+## Créditos
+
+Sistema criado originalmente por [Arthur Oliveira](https://github.com/arthur-oliveira-oficial).
+Este repositório parte dessa versão e reorganiza o código, adiciona criptografia dos dados,
+funcionamento 100% offline e instalação como app (PWA).
