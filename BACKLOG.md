@@ -2,27 +2,30 @@
 
 ## PWA (app instalável)
 
-**Decisão:** hospedar no GitHub Pages, servindo `dist/` (`dist/index.html` + `manifest.webmanifest`
+**Decisão:** hospedar no GitHub Pages, servindo `dist/` (`dist/index.html`, `manifest.webmanifest`,
+`icons/` e `sw.js`). A CSP vai por `<meta http-equiv>`, pois o Pages não permite cabeçalhos
+próprios.
 
-- `icons/`). A CSP vai por `<meta http-equiv>`, pois o Pages não permite cabeçalhos próprios.
-
-* [x] **Fase 1 — Manifest e ícones.** `manifest.webmanifest`, ícones 192/512/maskable/180,
+- [x] **Fase 0 — Hospedagem.** Repositório público `lucascdsilva/pratinho`; GitHub Pages com
+      HTTPS em <https://lucascdsilva.github.io/pratinho/>, publicado por
+      `.github/workflows/pages.yml` a cada push na `master`. No ar: instalável
+      (`Page.getInstallabilityErrors` vazio), service worker ativo e abre offline.
+- [x] **Fase 1 — Manifest e ícones.** `manifest.webmanifest`, ícones 192/512/maskable/180,
       `theme-color` que acompanha o tema, metas iOS; build gera `dist/index.html`. Em
       `localhost`, `Page.getInstallabilityErrors` volta vazio no Chromium.
-* [x] **Fase 2 — Service worker e atualização.** `build.mjs` gera `dist/sw.js` (modelo em
+- [x] **Fase 2 — Service worker e atualização.** `build.mjs` gera `dist/sw.js` (modelo em
       `src/sw/sw.js`) com a lista de arquivos e o hash do conteúdo no nome do cache;
       cache-first; caches antigos apagados no `activate`; registro só em `dist/index.html`
       servido por HTTP(S); aviso "Nova versão disponível" com Atualizar/Depois.
-* [x] **Fase 3 — Recursos do app instalado.** `navigator.storage.persist()` após o
+- [x] **Fase 3 — Recursos do app instalado.** `navigator.storage.persist()` após o
       desbloqueio, com o estado em Backup; bloqueio por inatividade (padrão 5 min, configurável;
       o tempo em segundo plano conta, mas sair da tela não bloqueia sozinho); exportar backup
       via `navigator.share` em telas de toque, com download como alternativa.
-* [ ] **Fase 0 — Hospedagem.** Criar o repositório remoto e ativar o GitHub Pages com HTTPS.
-* [ ] **Fase 4 — Publicação e migração.** GitHub Actions publica `dist/` a cada push na branch
-      principal; aviso de primeira execução explicando como trazer dados da versão em arquivo
-      (exportar `.pratinho` e importar). Cada origem (`file://`, `localhost`, domínio) tem
+- [ ] **Fase 4 — Migração.** A publicação automática já entrou na fase 0. Falta o aviso de
+      primeira execução explicando como trazer dados da versão em arquivo (exportar
+      `.pratinho` e importar). Cada origem (`file://`, `localhost`, domínio) tem
       armazenamento próprio: nada migra sozinho.
-* [ ] **Fase 5 — Testes.** Instalabilidade, offline pelo SW, fluxo de atualização, suítes atuais
+- [ ] **Fase 5 — Testes.** Instalabilidade, offline pelo SW, fluxo de atualização, suítes atuais
       e instalação manual em Android, iOS e desktop.
 
 **Concluído quando:** o app publicado instala em Chrome/Edge/Android e Safari iOS, abre sem

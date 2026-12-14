@@ -4,6 +4,10 @@ Planejamento de alimentação infantil (12–23 meses): cardápio de 30 dias, ba
 lista de compras semanal e backup. Roda inteiramente no navegador, sem servidor: os dados ficam
 em um banco SQLite ([sql.js](https://sql.js.org)) salvo no IndexedDB e no localStorage.
 
+**No ar:** <https://lucascdsilva.github.io/pratinho/> (instalável como app; funciona offline
+depois da primeira visita). Arquivo único para baixar:
+<https://lucascdsilva.github.io/pratinho/pratinho.html>.
+
 ## Como rodar
 
 Requer Node.js 18+. Depois de clonar, rode uma vez:
@@ -30,8 +34,14 @@ senha criptografa receitas, cardápio e backups (ver [Segurança](#segurança)).
 O app pode ser instalado (ícone na tela inicial, janela própria) quando servido por HTTPS. O plano
 completo está em [BACKLOG.md](BACKLOG.md); hoje estão prontos o manifest, os ícones, as meta tags
 (fase 1), o service worker com aviso de atualização (fase 2) e os recursos de app instalado:
-armazenamento persistente, bloqueio automático e exportação pelo menu de compartilhar (fase 3). A publicação no GitHub Pages vem nas
-próximas fases.
+armazenamento persistente, bloqueio automático e exportação pelo menu de compartilhar (fase 3).
+
+- **Publicação** (fase 0): `.github/workflows/pages.yml` roda `npm ci`, `npm run check` e
+  `npm run build` e publica `dist/` no GitHub Pages a cada push na `master` (ou manualmente, em
+  Actions › "Publicar no GitHub Pages" › Run workflow). HTTPS é obrigatório (HTTP redireciona). O
+  Pages manda `cache-control: max-age=600`; por isso o service worker baixa os arquivos ignorando
+  o cache HTTP. O Pages não permite cabeçalhos próprios: uma CSP, se vier, precisa ser
+  `<meta http-equiv>`.
 
 - As tags de PWA (`<link rel="manifest">`, `apple-touch-icon`, metas iOS) **não ficam no
   `index.html`**: o build as insere no lugar do comentário `<!-- pwa: … -->`, só em
