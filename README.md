@@ -49,7 +49,6 @@ src/
     features/backup.js     Backup automático, histórico, exportar/importar/restaurar
     auth/login.js          Tela de login e menu da conta
     main.js                Inicialização
-legacy/pratinho_sistema.html   Arquivo original (referência; não editar)
 ```
 
 ## Arquitetura
