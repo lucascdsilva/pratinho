@@ -14,7 +14,10 @@ function prefSet(k, v) {
   } catch {}
 }
 
-let theme5 = prefGet("pratinho-theme", "auto");
+// Padrão: claro. "Auto" (seguir o aparelho) e "Escuro" ficam como escolha da pessoa,
+// guardada em localStorage; quem já escolheu um tema continua com ele.
+const THEME_DEFAULT = "light";
+let theme5 = prefGet("pratinho-theme", THEME_DEFAULT);
 
 function applyTheme5(v) {
   const dark = v === "dark" || (v === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);

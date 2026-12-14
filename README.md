@@ -66,7 +66,9 @@ armazenamento persistente, bloqueio automático e exportação pelo menu de comp
   backup" abre o menu de compartilhar (salvar em Arquivos, e-mail…). Se o navegador recusar por
   falta de toque recente, aparece um botão para compartilhar com um segundo toque; outros erros, ou
   computador, baixam o arquivo.
-- `theme-color` acompanha o tema escolhido no app (`applyTheme5` em `src/js/core/theme.js`).
+- Tema padrão: **claro**. "Escuro" e "Auto" (seguir o aparelho) ficam no seletor de aparência e
+  são guardados no localStorage. `theme-color` acompanha o tema escolhido (`applyTheme5` em
+  `src/js/core/theme.js`).
 - Ícones: edite `icons/icon.svg` (quadrado arredondado, usado em `any` e como favicon) ou
   `icons/icon-maskable.svg` (fundo sangrado, coração dentro da zona segura de 80%, usado em
   `maskable` e `apple-touch-icon`) e exporte os PNGs nos tamanhos do manifest: 192 e 512
