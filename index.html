@@ -46,33 +46,8 @@
           </svg>
         </div>
         <h1 id="loginTitle">Pratinho</h1>
-        <p class="login-sub">Entre para organizar a alimentação do seu bebê.</p>
-        <form id="loginForm">
-          <label for="loginUser">Usuário</label
-          ><input
-            id="loginUser"
-            name="username"
-            autocomplete="username"
-            autocapitalize="none"
-            spellcheck="false"
-            placeholder="Seu usuário"
-            required
-          /><label for="loginPass">Senha</label>
-          <div class="login-password">
-            <input
-              id="loginPass"
-              name="password"
-              type="password"
-              autocomplete="current-password"
-              placeholder="Sua senha"
-              required
-            /><button type="button" id="loginReveal" aria-controls="loginPass" aria-pressed="false">
-              Mostrar
-            </button>
-          </div>
-          <p id="loginError" class="login-error" role="alert"></p>
-          <button type="submit" class="login-submit">Entrar</button>
-        </form>
+        <p id="loginSub" class="login-sub">Carregando…</p>
+        <div id="loginBody"></div>
         <p class="login-footer">Alimentação infantil · Boa Vista, RR</p>
       </div>
     </section>
@@ -162,8 +137,9 @@
           </div>
           <details class="side-profile">
             <summary>
-              <span class="side-avatar">A</span
-              ><span class="side-person"><strong>Administrador</strong><small>admin</small></span
+              <span class="side-avatar">P</span
+              ><span class="side-person"
+                ><strong>Pratinho</strong><small>Dados criptografados</small></span
               ><svg
                 class="side-chevron"
                 viewBox="0 0 24 24"
@@ -192,7 +168,7 @@
                   stroke-linejoin="round"
                 >
                   <path d="M10 17l5-5-5-5m5 5H3m10-8h6a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6" /></svg
-                >Sair da conta
+                >Bloquear
               </button>
             </div>
           </details>
@@ -217,7 +193,7 @@
         id="modal"
         class="rounded-2xl p-5 max-w-xl w-[95%] max-h-[90vh] overflow-auto shadow-xl backdrop:bg-black/50"
       ></dialog>
-      <input type="file" id="restore" accept=".sqlite,.db" hidden />
+      <input type="file" id="restore" accept=".pratinho,.sqlite,.db" hidden />
     </div>
 
     <!-- Scripts clássicos, em ordem de dependência (ver README). -->
@@ -226,6 +202,8 @@
     <script src="src/js/core/theme.js"></script>
     <script src="src/js/data/storage.js"></script>
     <script src="src/js/data/database.js"></script>
+    <script src="src/js/security/vault.js"></script>
+    <script src="src/js/security/account.js"></script>
     <script src="src/js/ui/modal.js"></script>
     <script src="src/js/ui/navigation.js"></script>
     <script src="src/js/views/today.js"></script>

@@ -27,9 +27,9 @@ function ensureExtras() {
 }
 
 // O banco é salvo em duas cópias: IndexedDB (principal) e localStorage (reserva, para
-// navegadores que bloqueiam o IndexedDB). Cada cópia guarda quando foi salva, e no
-// carregamento vence a mais recente. Assim, se uma gravação falhar, a cópia
-// desatualizada nunca é escolhida no lugar da outra.
+// navegadores que bloqueiam o IndexedDB). As cópias são criptografadas com a chave do cofre
+// (security/vault.js) e guardam quando foram salvas: no carregamento vence a mais recente.
+// A data entra na criptografia (AAD), então não dá para trocá-la sem invalidar a cópia.
 const LS_DB_KEY = "pratinho-db-v1";
 const LS_SAVED_AT_KEY = "pratinho-db-v1-saved-at";
 
@@ -42,48 +42,63 @@ let lastSavedAt = 0;
  */
 let idbWritable = true;
 
-/** Persiste o banco no IndexedDB e no localStorage. Chame após toda alteração. */
+/** Gravações em fila: a criptografia é assíncrona, e uma gravação antiga não pode vencer. */
+let saveQueue = Promise.resolve();
+
+const dbContext = (savedAt) => "pratinho-db|" + savedAt;
+
+/** Persiste o banco (criptografado) no IndexedDB e no localStorage. Chame após toda alteração. */
 function save() {
   bk.dirty = true;
   ensureExtras();
   const bytes = db.export();
   const savedAt = (lastSavedAt = Math.max(Date.now(), lastSavedAt + 1));
-  const saved = () => {
-    $("status").classList.add("quiet");
-    $("status").textContent = "Dados salvos neste navegador.";
+  saveQueue = saveQueue.then(() => persistDb(bytes, savedAt));
+  return saveQueue;
+}
+
+async function persistDb(bytes, savedAt) {
+  const status = (ok) => {
+    $("status").classList.toggle("quiet", ok);
+    $("status").textContent = ok
+      ? "Dados salvos neste navegador."
+      : "Não foi possível salvar localmente. Exporte um backup.";
   };
-  let lsOK = false;
+  let blob;
+  try {
+    blob = await encryptBlob(bytes, dbContext(savedAt));
+  } catch {
+    return status(false);
+  }
+  let ok = false;
   try {
     // Dados antes da data: se os dados falharem, a data antiga continua valendo.
-    localStorage.setItem(
-      LS_DB_KEY,
-      btoa(Array.from(bytes, (x) => String.fromCharCode(x)).join("")),
-    );
+    localStorage.setItem(LS_DB_KEY, toB64(blob));
     localStorage.setItem(LS_SAVED_AT_KEY, String(savedAt));
-    lsOK = true;
-    saved();
+    ok = true;
   } catch {}
-  const failed = () => {
-    if (lsOK) return;
-    $("status").classList.remove("quiet");
-    $("status").textContent = "Não foi possível salvar localmente. Exporte um backup.";
-  };
-  if (idbWritable) idbWrite(bytes, savedAt).then(saved, failed);
-  else failed();
+  if (idbWritable) {
+    try {
+      await idbWrite(blob, savedAt);
+      ok = true;
+    } catch {}
+  }
+  status(ok);
 }
 
 /**
  * Abre o banco salvo mais recente (IndexedDB ou localStorage) ou, se não houver, o inicial.
- * Devolve { db, persistent }: persistent indica se há onde gravar as próximas alterações.
+ * Cópias sem criptografia (de versões antigas) só são aceitas com `allowPlain`, na migração.
+ * Devolve { db, persistent, unreadable }:
+ *   persistent → há onde gravar as próximas alterações
+ *   unreadable → existiam cópias salvas, mas nenhuma abriu (chave errada ou corrompidas);
+ *                nesse caso `db` é o banco inicial e quem chamou decide se continua
  */
-async function loadSavedDb() {
+async function loadSavedDb({ allowPlain = false } = {}) {
   const copies = [];
   let idbOK = true;
   try {
-    const copy = await Promise.race([
-      idbRead(),
-      new Promise((_, reject) => setTimeout(() => reject(Error("timeout")), 5000)),
-    ]);
+    const copy = await withTimeout(idbRead(), 5000);
     if (copy) copies.push({ ...copy, source: "idb" });
   } catch {
     idbOK = false;
@@ -102,22 +117,29 @@ async function loadSavedDb() {
     lsOK = true;
   } catch {}
 
-  idbWritable = idbOK;
+  idbWritable = idbWritable && idbOK;
+  const persistent = idbWritable || lsOK;
 
   // Mais recente primeiro. Empate (cópias de versões antigas, sem data): IndexedDB.
   copies.sort((a, b) => b.savedAt - a.savedAt || (a.source === "idb" ? -1 : 1));
   for (const copy of copies) {
     let candidate;
     try {
-      candidate = new SQL.Database(copy.bytes);
+      const bytes = isEncrypted(copy.bytes)
+        ? await decryptBlob(copy.bytes, dbContext(copy.savedAt))
+        : allowPlain
+          ? copy.bytes
+          : null;
+      if (!bytes) continue;
+      candidate = new SQL.Database(bytes);
       candidate.exec("SELECT id FROM recipes LIMIT 1");
       lastSavedAt = copy.savedAt;
-      return { db: candidate, persistent: idbOK || lsOK };
+      return { db: candidate, persistent, unreadable: false };
     } catch {
-      candidate?.close(); // cópia corrompida: tenta a próxima
+      candidate?.close(); // chave errada ou cópia corrompida: tenta a próxima
     }
   }
-  return { db: new SQL.Database(from64(SEED)), persistent: idbOK || lsOK };
+  return { db: new SQL.Database(from64(SEED)), persistent, unreadable: copies.length > 0 };
 }
 
 function recipe(id) {

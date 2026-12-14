@@ -42,3 +42,37 @@ módulos ES.
 - O estilo calculado de todos os elementos ficar igual ao da versão atual em todas as telas,
   nos temas claro e escuro.
 - A importação de backup malicioso continuar sendo recusada.
+
+## Passkey (WebAuthn + PRF) como alternativa à senha
+
+**Situação atual.** O app usa senha + criptografia (`src/js/security/vault.js`). A chave dos dados
+fica protegida pela senha e pelo código de recuperação.
+
+**Análise (testada no Chromium com autenticador virtual)**
+
+|                                                | `file://`                   | `http://localhost` / HTTPS |
+| ---------------------------------------------- | --------------------------- | -------------------------- |
+| WebAuthn (`navigator.credentials`)             | bloqueado (`SecurityError`) | funciona                   |
+| Extensão PRF (segredo de 32 bytes por passkey) | —                           | funciona                   |
+| Web Crypto (usado hoje)                        | funciona                    | funciona                   |
+
+- Sem servidor, só uma passkey com **PRF** protege de verdade: o segredo do PRF vira mais uma
+  forma de proteger a mesma chave dos dados, como um terceiro "slot" no cofre, ao lado da senha
+  e do código.
+- **Pré-requisito:** hospedar o app em HTTPS (ex.: GitHub Pages). O `dist/pratinho.html` aberto
+  do disco continuaria só com senha.
+- O suporte ao PRF varia: Chrome e Edge recentes, Safari 18+ e Firefox 135+ suportam; Windows
+  Hello e algumas chaves de segurança ainda falham ou dependem da versão. A senha e o código de
+  recuperação continuam necessários como reserva.
+
+**Proposta**
+
+- Em Backup › Segurança: "Adicionar passkey" (só se `isSecureContext`, o origin não for `file:`
+  e o PRF responder no cadastro).
+- Guardar no cofre `passkeys: [{ credentialId, prfSalt, wrapped }]`.
+- Na tela de entrada: botão "Entrar com passkey" quando houver passkey cadastrada.
+- Arquivos `.pratinho` continuam abrindo só com senha ou código, para funcionar em qualquer
+  navegador.
+
+**Concluído quando:** cadastro, entrada e remoção da passkey funcionarem em HTTPS; em `file://`
+a opção não aparecer; e senha e código continuarem funcionando.

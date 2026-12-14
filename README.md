@@ -19,8 +19,8 @@ offline**: nada é carregado da internet.
 Para distribuir, use o `dist/pratinho.html` gerado por `npm run build`. É um arquivo único, que
 abre offline em qualquer computador, sem Node.
 
-Login de demonstração: `admin` / `admin`. Ele **não** protege os dados: veja
-[`src/js/auth/login.js`](src/js/auth/login.js).
+Na primeira vez, o app pede para **criar uma senha** e mostra um **código de recuperação**. A
+senha criptografa receitas, cardápio e backups (ver [Segurança](#segurança)).
 
 ## Comandos
 
@@ -65,7 +65,10 @@ src/
       navigation.js        Menu, barra inferior e render() (roteador de telas)
     views/                 Uma tela por arquivo: today, menu, recipes, shopping, guidance
     features/backup.js     Backup automático, histórico, exportar/importar/restaurar
-    auth/login.js          Tela de login e menu da conta
+    security/
+      vault.js             Criptografia: cofre de chaves, senha, código de recuperação, arquivos
+      account.js           Alterar senha e gerar novo código (tela de Backup)
+    auth/login.js          Tela de entrada: criar senha, desbloquear, recuperar acesso
     main.js                Inicialização
 ```
 
@@ -96,6 +99,25 @@ src/
 - **Tailwind.** O CSS contém só as classes encontradas no `index.html` e em `src/js`. Depois de
   usar uma classe do Tailwind que ainda não aparecia no projeto, rode `npm run vendor`.
 
+### Segurança
+
+Os dados ficam criptografados no navegador com Web Crypto. Funciona offline e via `file://`.
+
+- **Envelope de chaves.** Uma chave aleatória (AES-GCM 256) criptografa os dados. O cofre
+  (`vault`, no IndexedDB e no localStorage) guarda essa chave protegida duas vezes: pela senha e
+  pelo código de recuperação, ambos derivados com PBKDF2-SHA512 (210 mil iterações). Trocar a
+  senha só protege a chave de novo, sem recriptografar os dados.
+- **O que é criptografado:** as duas cópias do banco, o histórico local de backups e os arquivos
+  de backup. Os arquivos `.pratinho` (exportação e pasta externa) levam no cabeçalho a chave
+  protegida pela senha e pelo código vigentes na hora do backup, então abrem em outro navegador.
+- **Integridade.** O AES-GCM autentica os dados: cópias adulteradas, ou com a data de gravação
+  trocada, são rejeitadas. Com o cofre criado, cópias sem criptografia não são aceitas.
+- **Desbloqueio.** A chave só existe em memória. "Bloquear", no menu da conta, recarrega a página
+  e apaga a chave e os dados da memória.
+- **Migração.** Quem já tinha dados de versões anteriores cria a senha no primeiro acesso, e o
+  banco e o histórico são criptografados nesse momento. A importação ainda aceita `.sqlite` sem
+  criptografia (backups antigos).
+
 ### Banco de dados
 
 | Tabela      | Conteúdo                                                                   |
@@ -110,7 +132,13 @@ DB Browser for SQLite) e rode `npm run seed`.
 
 ## Pontos conhecidos
 
-- O login é só visual: as credenciais estão no código e os dados não são criptografados.
+- Sem a senha e sem o código de recuperação, **não há como abrir os dados**: não existe "esqueci
+  a senha" fora do código.
+- A criptografia protege os dados guardados. Com o app desbloqueado, quem estiver no computador
+  vê os dados. Não há bloqueio automático por inatividade.
+- Arquivos `.sqlite` gravados na pasta externa por versões anteriores continuam sem
+  criptografia. Os novos são `.pratinho`. Apague os antigos se não precisar deles.
+- Passkey (WebAuthn) não funciona via `file://`: veja o [BACKLOG.md](BACKLOG.md).
 - Há CSS acumulado de versões anteriores, com regras sobrepostas e `!important`, que pode ser
   consolidado.
 
