@@ -108,7 +108,8 @@ function showLogin(mode, arg) {
     }
   };
   lockApp(true);
-  form.querySelector("input:not([hidden])")?.focus();
+  // Com a landing page na frente, o foco vai para o campo só quando a pessoa entrar.
+  if (!landingVisible()) form.querySelector("input:not([hidden])")?.focus();
 }
 
 function showLoginError(message) {

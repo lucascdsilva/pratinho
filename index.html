@@ -10,6 +10,20 @@
     />
     <!-- Cor da barra do sistema: clara, como o tema padrão; theme.js troca se o tema escolhido for escuro. -->
     <meta name="theme-color" content="#f2f2f7" />
+    <script>
+      // Landing page (ui/landing.js): decide antes da primeira pintura, para não piscar a
+      // tela de senha. Não aparece no app instalado nem depois que a pessoa já passou por
+      // ela nesta aba (recarregar, bloquear e atualizar voltam direto para a senha).
+      (function () {
+        var installed =
+          matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+        var entered = false;
+        try {
+          entered = sessionStorage.getItem("pratinho-entered") === "1";
+        } catch (e) {}
+        if (!installed && !entered) document.documentElement.classList.add("show-landing");
+      })();
+    </script>
     <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
     <!-- pwa: o build insere aqui manifest e ícones só em dist/index.html (scripts/build.mjs). -->
     <!-- Banco inicial (gerado por: npm run seed). -->
@@ -31,6 +45,7 @@
     <link rel="stylesheet" href="src/styles/14-today-actions.css" />
     <link rel="stylesheet" href="src/styles/15-pwa.css" />
     <link rel="stylesheet" href="src/styles/16-credits.css" />
+    <link rel="stylesheet" href="src/styles/17-landing.css" />
     <!-- Tailwind gerado (npm run vendor). Fica por último, como fazia o CDN. -->
     <link rel="stylesheet" href="vendor/tailwind.css" />
   </head>
@@ -39,6 +54,253 @@
     @pratinho-toast.window="notify($event.detail)"
     class="bg-stone-100 text-slate-800 auth-locked"
   >
+    <!-- Landing page: primeira tela no navegador (ui/landing.js). Não aparece no app instalado. -->
+    <div id="landing" class="landing">
+      <header class="lp-top">
+        <span class="lp-brand"
+          ><span class="lp-mark"
+            ><svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path
+                d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"
+              /></svg></span
+          >Pratinho</span
+        >
+        <button type="button" class="lp-top-cta" data-enter id="landingTopCta">Entrar</button>
+      </header>
+
+      <section class="lp-hero" aria-labelledby="landingTitle">
+        <div class="lp-hero-text">
+          <p class="lp-eyebrow">Alimentação infantil · 12 a 23 meses</p>
+          <h1 id="landingTitle">O cardápio do seu pequeno, planejado para o mês inteiro</h1>
+          <p class="lp-lead">
+            30 dias de refeições, 48 receitas e a lista de compras da semana. Funciona sem internet,
+            e os dados ficam só no seu aparelho, protegidos por uma senha sua.
+          </p>
+          <div class="lp-actions">
+            <button type="button" class="lp-cta" data-enter id="landingCta">Começar</button>
+            <a class="lp-link" href="#instalar">Instalar como app</a>
+          </div>
+          <p class="lp-cta-note" id="landingCtaNote">Grátis. Sem conta e sem e-mail.</p>
+        </div>
+        <div class="lp-preview" aria-hidden="true">
+          <p class="lp-preview-head"><strong>Refeições do dia</strong><span>Dia 01 de 30</span></p>
+          <p class="lp-meal"><small>Café da manhã · 7h</small>Flocão de milho com ovo e banana</p>
+          <p class="lp-meal">
+            <small>Almoço · 11h30</small>Arroz, feijão, frango, abóbora e cenoura
+          </p>
+          <p class="lp-meal"><small>Lanche da tarde · 15h</small>Banana com aveia</p>
+          <p class="lp-meal"><small>Jantar · 18h30</small>Arroz, lentilha, ovo, quiabo e cenoura</p>
+        </div>
+      </section>
+
+      <section class="lp-section" aria-labelledby="lpFeatures">
+        <h2 id="lpFeatures">Tudo o que a rotina pede</h2>
+        <div class="lp-grid">
+          <article class="lp-card">
+            <span class="lp-icon"
+              ><svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <rect x="3" y="5" width="18" height="16" rx="2" />
+                <path d="M7 3v4m10-4v4M3 10h18m-13 4h2m4 0h2m-8 3h2" /></svg
+            ></span>
+            <h3>Cardápio de 30 dias</h3>
+            <p>
+              Café, almoço, lanche e jantar para cada dia. Não gostou? Troque a refeição em um
+              toque.
+            </p>
+          </article>
+          <article class="lp-card">
+            <span class="lp-icon"
+              ><svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path
+                  d="M4 4h7a3 3 0 0 1 3 3v14a4 4 0 0 0-4-3H4zM14 7a3 3 0 0 1 3-3h3v14h-2a4 4 0 0 0-4 3"
+                /></svg
+            ></span>
+            <h3>48 receitas</h3>
+            <p>
+              Ingredientes e modo de preparo de cada uma. Marque as favoritas e cadastre as suas.
+            </p>
+          </article>
+          <article class="lp-card">
+            <span class="lp-icon"
+              ><svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M3 4h2l3 12h11l3-8H6" />
+                <circle cx="9" cy="20" r="1" />
+                <circle cx="18" cy="20" r="1" /></svg
+            ></span>
+            <h3>Lista de compras</h3>
+            <p>Os ingredientes da semana reunidos numa lista para ir marcando no mercado.</p>
+          </article>
+          <article class="lp-card">
+            <span class="lp-icon"
+              ><svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 11v6m0-10v1" /></svg
+            ></span>
+            <h3>Orientações</h3>
+            <p>
+              Cuidados de segurança alimentar para a idade, com referência do Ministério da Saúde.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section class="lp-section lp-premise" aria-labelledby="lpPremise">
+        <h2 id="lpPremise">100% offline e seguro</h2>
+        <p class="lp-section-lead">
+          Não existe conta nem servidor. O Pratinho roda inteiro no seu aparelho.
+        </p>
+        <div class="lp-grid">
+          <article class="lp-card">
+            <span class="lp-icon"
+              ><svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M2 8.8a15 15 0 0 1 20 0M5.5 12.4a10 10 0 0 1 13 0M9 15.9a5 5 0 0 1 6 0" />
+                <path d="m3 3 18 18" /></svg
+            ></span>
+            <h3>Funciona sem internet</h3>
+            <p>
+              Depois de aberto uma vez, o app abre e salva sem conexão. Nada é baixado durante o
+              uso.
+            </p>
+          </article>
+          <article class="lp-card">
+            <span class="lp-icon"
+              ><svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <rect x="5" y="11" width="14" height="10" rx="2" />
+                <path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg
+            ></span>
+            <h3>Dados criptografados</h3>
+            <p>
+              Receitas, cardápio e backups ficam criptografados com a sua senha e não saem do
+              aparelho.
+            </p>
+          </article>
+          <article class="lp-card">
+            <span class="lp-icon"
+              ><svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 7v5l3 2" /></svg
+            ></span>
+            <h3>Bloqueio automático</h3>
+            <p>Depois de alguns minutos sem uso, o app pede a senha de novo.</p>
+          </article>
+          <article class="lp-card">
+            <span class="lp-icon"
+              ><svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M12 3v12m0 0-4-4m4 4 4-4" />
+                <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" /></svg
+            ></span>
+            <h3>Backup quando quiser</h3>
+            <p>Exporte um arquivo criptografado para guardar ou levar para outro aparelho.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="lp-section" aria-labelledby="lpSteps">
+        <h2 id="lpSteps">Comece em três passos</h2>
+        <ol class="lp-steps">
+          <li>
+            <strong>Crie uma senha</strong>
+            <span>Ela protege os dados deste aparelho. Não precisa de e-mail.</span>
+          </li>
+          <li>
+            <strong>Guarde o código de recuperação</strong>
+            <span>É a única forma de voltar a acessar os dados se esquecer a senha.</span>
+          </li>
+          <li>
+            <strong>Instale e use sem internet</strong>
+            <span>Com o app na tela inicial, o cardápio fica sempre à mão.</span>
+          </li>
+        </ol>
+      </section>
+
+      <section class="lp-section" id="instalar" aria-labelledby="lpInstall">
+        <h2 id="lpInstall">Instale no celular ou no computador</h2>
+        <div class="lp-install" data-install></div>
+      </section>
+
+      <section class="lp-final">
+        <h2>Pronto para começar?</h2>
+        <button type="button" class="lp-cta" data-enter id="landingFinalCta">Começar</button>
+      </section>
+
+      <footer class="lp-footer">
+        <p>O cardápio é ilustrativo e não substitui a orientação do pediatra.</p>
+        <p class="app-credit" data-credit></p>
+      </footer>
+    </div>
+
     <section id="loginScreen" aria-labelledby="loginTitle">
       <div class="login-card">
         <div class="login-mark">
@@ -60,6 +322,7 @@
         <div id="loginBody"></div>
         <p class="login-footer">Alimentação infantil · Boa Vista, RR</p>
         <p class="app-credit login-credit" data-credit></p>
+        <button type="button" class="login-about" data-landing>Conhecer o Pratinho</button>
       </div>
     </section>
     <div id="appShell" inert>
@@ -219,6 +482,7 @@
     <script src="src/js/security/idle-lock.js"></script>
     <script src="src/js/ui/modal.js"></script>
     <script src="src/js/ui/navigation.js"></script>
+    <script src="src/js/ui/landing.js"></script>
     <script src="src/js/views/today.js"></script>
     <script src="src/js/views/menu.js"></script>
     <script src="src/js/views/recipes.js"></script>
@@ -226,6 +490,7 @@
     <script src="src/js/views/guidance.js"></script>
     <script src="src/js/features/backup.js"></script>
     <script src="src/js/features/pwa.js"></script>
+    <script src="src/js/features/install.js"></script>
     <script src="src/js/auth/login.js"></script>
     <!-- Bibliotecas locais em vendor/ (npm run vendor): o app não depende de internet. -->
     <script src="vendor/sql-wasm.js"></script>

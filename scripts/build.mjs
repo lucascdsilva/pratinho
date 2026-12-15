@@ -64,7 +64,8 @@ const svgIcon = Buffer.from(read("icons/icon.svg")).toString("base64");
 const single = html
   .replace(PWA_SLOT, "")
   .replace('href="icons/icon.svg"', `href="data:image/svg+xml;base64,${svgIcon}"`);
-const external = single.match(/(?:href|src)="(?!data:|https?:|#)[^"]+"/);
+// (ignora links da internet, âncoras e trechos de template do JavaScript, como href="${…}")
+const external = single.match(/(?:href|src)="(?!data:|https?:|#|\$\{)[^"]+"/);
 if (external) throw new Error("Arquivo único com referência externa: " + external[0]);
 
 rmSync(root + "dist", { recursive: true, force: true });

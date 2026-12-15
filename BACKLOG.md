@@ -21,6 +21,10 @@ próprios.
       desbloqueio, com o estado em Backup; bloqueio por inatividade (padrão 5 min, configurável;
       o tempo em segundo plano conta, mas sair da tela não bloqueia sozinho); exportar backup
       via `navigator.share` em telas de toque, com download como alternativa.
+- [x] **Landing page e instalação.** Primeira tela no navegador com chamada para criar a
+      senha ou entrar; orientação de instalação por aparelho (o iPhone não oferece instalação
+      sozinho: passos de Compartilhar › Adicionar à Tela de Início); botão de instalar no
+      Chrome/Edge; Backup › Instalar o app.
 - [ ] **Fase 4 — Migração.** A publicação automática já entrou na fase 0. Falta o aviso de
       primeira execução explicando como trazer dados da versão em arquivo (exportar
       `.pratinho` e importar). Cada origem (`file://`, `localhost`, domínio) tem

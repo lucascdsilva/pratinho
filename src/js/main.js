@@ -7,7 +7,9 @@ $("restore").onchange = importBackupFile;
   try {
     // O .wasm vem embutido (vendor/sql-wasm-binary.js): fetch() não funciona via file://.
     SQL = await initSqlJs({ wasmBinary: from64(SQL_WASM_BASE64) });
-    showLogin((await loadVault()) ? "unlock" : "setup");
+    const hasVault = !!(await loadVault());
+    landingSetMode(hasVault);
+    showLogin(hasVault ? "unlock" : "setup");
   } catch (e) {
     showLoginError("Falha ao iniciar. Detalhe: " + e.message);
   }

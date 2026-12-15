@@ -1,0 +1,438 @@
+/* Landing page (ui/landing.js) e orientação de instalação (features/install.js).
+   Mesma identidade da tela de senha: fundo #f2f2f7, cartões brancos, azul #006bd6. */
+
+/* Quem aparece: a classe "show-landing" no <html> é decidida no <head> do index.html. */
+#landing {
+  display: none;
+}
+.show-landing #landing {
+  display: block;
+}
+.show-landing #loginScreen {
+  display: none !important;
+}
+
+.landing {
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: #f2f2f7;
+  color: #1c1c1e;
+  padding: 0 20px calc(24px + env(safe-area-inset-bottom));
+}
+.landing > * {
+  max-width: 1040px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* Topo */
+.lp-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: calc(16px + env(safe-area-inset-top)) 0 16px;
+}
+.lp-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 19px;
+  font-weight: 750;
+  letter-spacing: -0.4px;
+}
+.lp-mark {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  background: #e8f1ff;
+  color: #007aff;
+  border-radius: 11px;
+}
+.lp-mark svg {
+  width: 20px;
+  height: 20px;
+}
+.lp-top-cta {
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: 10px;
+  background: #fff;
+  color: #006bd6;
+  font-weight: 600;
+  font-size: 15px;
+  box-shadow: 0 1px 3px #00000012;
+}
+
+/* Abertura */
+.lp-hero {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 48px;
+  align-items: center;
+  padding: 40px 0 56px;
+}
+.lp-eyebrow {
+  margin: 0 0 12px;
+  color: #006bd6;
+  font-size: 14px;
+  font-weight: 600;
+}
+.lp-hero h1 {
+  margin: 0 0 16px;
+  font-size: clamp(32px, 5vw, 48px);
+  line-height: 1.08;
+  font-weight: 780;
+  letter-spacing: -1.4px;
+  text-wrap: balance;
+}
+.lp-lead {
+  margin: 0 0 28px;
+  max-width: 36em;
+  font-size: 18px;
+  line-height: 1.5;
+  color: #3a3a3c;
+}
+.lp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+}
+.lp-cta {
+  min-height: 52px;
+  padding: 0 26px;
+  border-radius: 12px;
+  background: #006bd6;
+  color: #fff;
+  font-size: 17px;
+  font-weight: 650;
+}
+.lp-cta:hover {
+  background: #005bb9;
+}
+.lp-link {
+  color: #006bd6;
+  font-weight: 600;
+  font-size: 16px;
+  text-decoration: none;
+}
+.lp-link:hover {
+  text-decoration: underline;
+}
+.lp-cta-note {
+  margin: 14px 0 0;
+  font-size: 14px;
+  color: #636366;
+}
+
+/* Prévia do app na abertura */
+.lp-preview {
+  background: #fff;
+  border-radius: 22px;
+  padding: 22px;
+  box-shadow: 0 18px 50px #0000000f;
+  transform: rotate(1.5deg);
+}
+.lp-preview-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin: 0 0 14px;
+  font-size: 17px;
+}
+.lp-preview-head span {
+  font-size: 12px;
+  color: #636366;
+}
+.lp-meal {
+  margin: 0 0 10px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #f2f2f7;
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1.3;
+}
+.lp-meal:last-child {
+  margin-bottom: 0;
+}
+.lp-meal small {
+  display: block;
+  margin-bottom: 3px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #636366;
+}
+
+/* Seções */
+.lp-section {
+  padding: 40px 0;
+}
+.lp-section h2,
+.lp-final h2 {
+  margin: 0 0 8px;
+  font-size: clamp(24px, 3.4vw, 32px);
+  font-weight: 750;
+  letter-spacing: -0.8px;
+}
+.lp-section-lead {
+  margin: 0 0 4px;
+  font-size: 17px;
+  color: #3a3a3c;
+}
+.lp-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-top: 22px;
+}
+.lp-card {
+  background: #fff;
+  border-radius: 18px;
+  padding: 20px;
+}
+.lp-card h3 {
+  margin: 12px 0 6px;
+  font-size: 17px;
+  font-weight: 700;
+}
+.lp-card p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: #3a3a3c;
+}
+.lp-icon {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: #e8f1ff;
+  color: #007aff;
+}
+.lp-icon svg {
+  width: 22px;
+  height: 22px;
+}
+.lp-premise .lp-icon {
+  background: #e3f5e8;
+  color: #1f8a3b;
+}
+
+/* Passos */
+.lp-steps {
+  list-style: none;
+  counter-reset: lp-step;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin: 22px 0 0;
+  padding: 0;
+}
+.lp-steps li {
+  counter-increment: lp-step;
+  background: #fff;
+  border-radius: 18px;
+  padding: 20px;
+}
+.lp-steps li::before {
+  content: counter(lp-step);
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin-bottom: 12px;
+  border-radius: 50%;
+  background: #006bd6;
+  color: #fff;
+  font-weight: 700;
+}
+.lp-steps strong {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 17px;
+}
+.lp-steps span {
+  font-size: 14px;
+  line-height: 1.45;
+  color: #3a3a3c;
+}
+
+/* Instalação (landing e diálogo da tela de Backup) */
+.lp-install {
+  max-width: 640px;
+  margin-top: 18px;
+  background: #fff;
+  border-radius: 18px;
+  padding: 22px 24px;
+}
+.lp-install p,
+.install-dialog p {
+  margin: 0 0 10px;
+  line-height: 1.5;
+}
+.install-steps {
+  margin: 0 0 10px;
+  padding-left: 22px;
+  line-height: 1.5;
+}
+.install-steps li {
+  margin-bottom: 8px;
+}
+.install-glyph {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  vertical-align: -3px;
+  color: #007aff;
+}
+.install-note {
+  font-size: 14px;
+  color: #636366;
+}
+.install-ok {
+  color: #1f8a3b;
+  font-weight: 600;
+}
+.install-url {
+  color: #006bd6;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.install-button {
+  min-height: 48px;
+  padding: 0 22px;
+  border-radius: 12px;
+  background: #006bd6;
+  color: #fff;
+  font-weight: 650;
+}
+
+/* Fechamento */
+.lp-final {
+  margin-top: 24px;
+  padding: 40px 24px;
+  border-radius: 24px;
+  background: #e8f1ff;
+  text-align: center;
+}
+.lp-final h2 {
+  margin-bottom: 18px;
+}
+.lp-footer {
+  padding: 28px 0 8px;
+  text-align: center;
+  font-size: 13px;
+  color: #636366;
+}
+.lp-footer p {
+  margin: 0 0 8px;
+}
+
+/* Tela de senha: volta para a landing (escondido no app instalado). */
+.login-about {
+  display: block;
+  margin: 14px auto 0;
+  min-height: 36px;
+  padding: 0 10px;
+  background: none;
+  color: #006bd6;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Telas menores */
+@media (max-width: 900px) {
+  .lp-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (max-width: 760px) {
+  .lp-hero {
+    grid-template-columns: 1fr;
+    gap: 32px;
+    padding: 20px 0 32px;
+  }
+  .lp-preview {
+    transform: none;
+  }
+  .lp-steps {
+    grid-template-columns: 1fr;
+  }
+  .lp-section {
+    padding: 28px 0;
+  }
+}
+@media (max-width: 480px) {
+  .landing {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+  .lp-grid {
+    grid-template-columns: 1fr;
+  }
+  .lp-lead {
+    font-size: 17px;
+  }
+  .lp-cta {
+    width: 100%;
+  }
+  .lp-actions {
+    justify-content: center;
+  }
+}
+
+/* Tema escuro */
+.theme-dark .landing {
+  background: #171719;
+  color: #f3f3f7;
+}
+.theme-dark .lp-top-cta,
+.theme-dark .lp-preview,
+.theme-dark .lp-card,
+.theme-dark .lp-steps li,
+.theme-dark .lp-install {
+  background: #222225;
+  box-shadow: none;
+}
+.theme-dark .lp-meal {
+  background: #2c2c2e;
+}
+.theme-dark .lp-lead,
+.theme-dark .lp-section-lead,
+.theme-dark .lp-card p,
+.theme-dark .lp-steps span {
+  color: #d1d1d6;
+}
+.theme-dark .lp-cta-note,
+.theme-dark .lp-preview-head span,
+.theme-dark .lp-meal small,
+.theme-dark .install-note,
+.theme-dark .lp-footer {
+  color: #aeaeb2;
+}
+.theme-dark .lp-eyebrow,
+.theme-dark .lp-link,
+.theme-dark .lp-top-cta,
+.theme-dark .install-url,
+.theme-dark .login-about,
+.theme-dark .install-glyph {
+  color: #80b7ff;
+}
+.theme-dark .lp-mark,
+.theme-dark .lp-icon {
+  background: #243d60;
+  color: #80b7ff;
+}
+.theme-dark .lp-premise .lp-icon {
+  background: #1f3d2a;
+  color: #7ad493;
+}
+.theme-dark .install-ok {
+  color: #7ad493;
+}
+.theme-dark .lp-final {
+  background: #1d2a3d;
+}
