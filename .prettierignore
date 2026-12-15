@@ -3,3 +3,5 @@ dist/
 legacy/
 src/js/data/seed.js
 vendor/
+test-results/
+playwright-report/

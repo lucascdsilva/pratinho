@@ -2,3 +2,5 @@ node_modules/
 dist/
 legacy/
 vendor/
+test-results/
+playwright-report/

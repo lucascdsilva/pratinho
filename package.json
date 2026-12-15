@@ -10,9 +10,13 @@
     "seed": "node scripts/seed.mjs",
     "vendor": "node scripts/vendor.mjs",
     "format": "prettier --write .",
-    "check": "prettier --check ."
+    "check": "prettier --check .",
+    "serve": "node scripts/serve.mjs",
+    "pretest": "npm run build",
+    "test": "playwright test"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.0",
     "alpinejs": "3.14.9",
     "prettier": "^3.3.3",
     "sql.js": "1.13.0",

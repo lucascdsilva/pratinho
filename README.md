@@ -49,6 +49,18 @@ completo está em [BACKLOG.md](BACKLOG.md); hoje estão prontos o manifest, os �
 (fase 1), o service worker com aviso de atualização (fase 2) e os recursos de app instalado:
 armazenamento persistente, bloqueio automático e exportação pelo menu de compartilhar (fase 3).
 
+- **Landing page** (`src/js/ui/landing.js`, `src/styles/17-landing.css`): primeira tela no
+  navegador, com o que o app faz, a premissa 100% offline e seguro, os passos para começar e a
+  chamada para criar a senha ("Criar minha senha") ou entrar ("Entrar"), conforme já existam
+  dados no aparelho. Um `<script>` no `<head>` decide antes da primeira pintura: não aparece no
+  app instalado (`display-mode: standalone`) nem depois que a pessoa passou por ela na aba
+  (`sessionStorage`), então recarregar, bloquear e atualizar voltam direto para a senha.
+  "Conhecer o Pratinho", na tela de senha, mostra de novo.
+- **Instalar** (`src/js/features/install.js`): orientação por aparelho, na landing e em Backup ›
+  Instalar o app. Chrome/Edge: botão que abre o diálogo do navegador (`beforeinstallprompt`).
+  iPhone/iPad: o iOS não tem aviso nem botão de instalar para sites, então mostra o caminho
+  Compartilhar › Adicionar à Tela de Início. Navegador embutido (WhatsApp, Instagram…): pede para
+  abrir no Safari/Chrome. Arquivo único: indica o endereço do site.
 - **Publicação** (fase 0): `.github/workflows/pages.yml` roda `npm ci`, `npm run check` e
   `npm run build` e publica `dist/` no GitHub Pages a cada push na `master` (ou manualmente, em
   Actions › "Publicar no GitHub Pages" › Run workflow). HTTPS é obrigatório (HTTP redireciona). O
@@ -60,7 +72,9 @@ armazenamento persistente, bloqueio automático e exportação pelo menu de comp
   `index.html`**: o build as insere no lugar do comentário `<!-- pwa: … -->`, só em
   `dist/index.html`. Por `file://` o navegador bloqueia o manifest e não instala nada.
 - Para testar a instalação localmente, sirva a pasta por HTTP (`localhost` conta como origem
-  segura), por exemplo `python3 -m http.server` na raiz e abra `http://localhost:8000/dist/`.
+  segura): `npm run build && npm run serve` e abra `http://127.0.0.1:4173/`. Para abrir no
+  celular pela rede local use `HOST=0.0.0.0 npm run serve` (fora de `localhost` o service worker
+  só funciona com HTTPS, então ali dá para ver a landing, mas não instalar).
 - **Service worker:** o modelo fica em `src/sw/sw.js`; o build grava `dist/sw.js` com a lista de
   arquivos e `VERSION` = hash do conteúdo. Depois da primeira visita o app abre sem internet
   (cache-first). Os dados não passam pelo service worker: ficam no IndexedDB e no localStorage.
@@ -89,14 +103,49 @@ armazenamento persistente, bloqueio automático e exportação pelo menu de comp
 
 ## Comandos
 
-| Comando          | O que faz                                                           |
-| ---------------- | ------------------------------------------------------------------- |
-| `npm install`    | Instala dependências e gera `vendor/`                               |
-| `npm run build`  | Gera `dist/pratinho.html` (arquivo único) e `dist/index.html` (PWA) |
-| `npm run seed`   | Regera `src/js/data/seed.js` a partir de `data/seed.sqlite`         |
-| `npm run vendor` | Atualiza `vendor/` (bibliotecas e CSS do Tailwind)                  |
-| `npm run format` | Formata o código com Prettier                                       |
-| `npm run check`  | Verifica a formatação sem alterar arquivos                          |
+| Comando          | O que faz                                                               |
+| ---------------- | ----------------------------------------------------------------------- |
+| `npm install`    | Instala dependências e gera `vendor/`                                   |
+| `npm run build`  | Gera `dist/pratinho.html` (arquivo único) e `dist/index.html` (PWA)     |
+| `npm run seed`   | Regera `src/js/data/seed.js` a partir de `data/seed.sqlite`             |
+| `npm run vendor` | Atualiza `vendor/` (bibliotecas e CSS do Tailwind)                      |
+| `npm run format` | Formata o código com Prettier                                           |
+| `npm run check`  | Verifica a formatação sem alterar arquivos                              |
+| `npm run serve`  | Serve `dist/` em `http://127.0.0.1:4173/` (`serve.mjs [pasta] [porta]`) |
+| `npm test`       | Gera o build e roda os testes no Chromium (Playwright)                  |
+
+## Testes
+
+Testes de ponta a ponta com [Playwright](https://playwright.dev), no Chromium. Na primeira vez,
+baixe o navegador:
+
+```sh
+npx playwright install chromium   # no Linux, se faltar biblioteca: --with-deps
+npm test                          # build + todos os testes
+npx playwright test --project site tests/site/install.spec.mjs   # só um arquivo
+npx playwright test --ui          # modo interativo
+```
+
+Os testes de `tests/app/` rodam em dois projetos: **desenvolvimento** (`index.html` por
+`file://`) e **arquivo-unico** (`dist/pratinho.html`). Os de `tests/site/` rodam no projeto
+**site**, com `dist/` servido por `scripts/serve.mjs` (service worker, instalação, pasta de
+backup). Cada teste usa um perfil de navegador novo; por padrão já começa depois da landing
+(`skipLanding` em `tests/fixtures.mjs`) e falha se a página lançar erro de JavaScript. Em caso de
+falha, o trace fica em `test-results/` (`npx playwright show-trace …`).
+
+| Arquivo                        | O que cobre                                                        |
+| ------------------------------ | ------------------------------------------------------------------ |
+| `app/auth.spec.mjs`            | Senha, código de recuperação, criptografia, backups e importação   |
+| `app/storage.spec.mjs`         | Cópias no IndexedDB e no localStorage: a mais nova válida vence    |
+| `app/migration.spec.mjs`       | Dados sem criptografia de versões antigas                          |
+| `app/vault.spec.mjs`           | Troca de senha que só chegou a uma das cópias do cofre             |
+| `app/offline.spec.mjs`         | Uso completo sem nenhuma requisição de rede                        |
+| `app/installed-app.spec.mjs`   | Bloqueio por inatividade, armazenamento persistente, compartilhar  |
+| `app/theme.spec.mjs`           | Tema claro padrão, escuro e automático                             |
+| `app/landing.spec.mjs`         | Landing page, entrar, recarregar, bloquear, app instalado          |
+| `site/service-worker.spec.mjs` | Cache, abrir offline, aviso e aplicação de versão nova             |
+| `site/install.spec.mjs`        | Requisitos de instalação e orientação por aparelho (iPhone, iPad…) |
+| `site/backup-folder.spec.mjs`  | Limpeza de backups antigos sem criptografia na pasta escolhida     |
 
 ## Estrutura
 
@@ -108,8 +157,11 @@ data/seed.sqlite           Banco inicial (48 receitas + cardápio de 30 dias)
 scripts/
   build.mjs                Gera dist/pratinho.html (arquivo único), dist/index.html e dist/sw.js (PWA)
   seed.mjs                 Converte data/seed.sqlite em src/js/data/seed.js
+  serve.mjs                Servidor estático local (npm run serve e testes)
   vendor.mjs               Copia as bibliotecas para vendor/ e gera o CSS do Tailwind
 tailwind.config.js         Arquivos em que o Tailwind procura classes
+playwright.config.mjs      Projetos de teste (desenvolvimento, arquivo-unico, site)
+tests/                     Testes de ponta a ponta (fixtures.mjs, app/, site/)
 vendor/                    GERADO no npm install (fora do git): bibliotecas de terceiros
   alpine.min.js            Alpine.js
   sql-wasm.js              sql.js
@@ -131,9 +183,11 @@ src/
     ui/
       modal.js             Diálogo modal compartilhado
       navigation.js        Menu, barra inferior e render() (roteador de telas)
+      landing.js           Landing page (primeira tela no navegador)
     views/                 Uma tela por arquivo: today, menu, recipes, shopping, guidance
     features/backup.js     Backup automático, histórico, exportar/importar/restaurar
     features/pwa.js        Registra o service worker e mostra o aviso de nova versão
+    features/install.js    Orientação para instalar o app, de acordo com o aparelho
     security/
       vault.js             Criptografia: cofre de chaves, senha, código de recuperação, arquivos
       account.js           Alterar senha e gerar novo código (tela de Backup)
